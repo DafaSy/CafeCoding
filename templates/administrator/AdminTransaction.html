@@ -1,0 +1,60 @@
+<!doctype html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="description" content="Pusat review pendaftaran Cafe Coding untuk administrator.">
+    <title>Review Transaksi &mdash; Admin Cafe Coding</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=DM+Mono:wght@400;500&family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css">
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/tokens.css') }}">
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/base.css') }}">
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/components.css') }}">
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/pages/admin-transactions.css') }}">
+</head>
+<body class="admin-transactions-page">
+    {% set active_page = 'admin' %}
+    {% include 'components/header.html' %}
+
+    <main>
+        <section class="admin-transactions-hero">
+            <div class="admin-transactions-hero__grid" aria-hidden="true"></div>
+            <div class="page-shell">
+                <a class="admin-transactions-back" href="{{ url_for('admin_home', username=user_info.username) }}"><i class="fa-solid fa-arrow-left"></i> Kembali ke dashboard admin</a>
+                <div class="admin-transactions-hero__layout"><div><p class="eyebrow eyebrow--blue"><span></span> Enrollment operations</p><h1>Review<br><em>pendaftaran kelas.</em></h1><p>Kelola akses peserta tanpa harus memproses pembayaran di aplikasi. Setiap keputusan langsung tercatat pada akun peserta.</p></div><div class="admin-transactions-hero__badge"><i class="fa-solid fa-user-shield"></i><span><b>{{ transaction_counts.get('pending', 0) }}</b> menunggu keputusan</span></div></div>
+            </div>
+        </section>
+
+        <section class="admin-transactions-main section">
+            <div class="page-shell">
+                {% with messages = get_flashed_messages(with_categories=true) %}
+                {% if messages %}<div class="admin-transactions-flash" role="status">{% for category, message in messages %}<p class="admin-transactions-flash--{{ category }}">{{ message }}</p>{% endfor %}</div>{% endif %}
+                {% endwith %}
+
+                <div class="admin-transaction-stats"><article><span><i class="fa-regular fa-clock"></i></span><div><b>{{ transaction_counts.get('pending', 0) }}</b><p>Menunggu review</p></div></article><article><span><i class="fa-solid fa-circle-check"></i></span><div><b>{{ transaction_counts.get('approved', 0) }}</b><p>Akses disetujui</p></div></article><article><span><i class="fa-solid fa-circle-xmark"></i></span><div><b>{{ transaction_counts.get('declined', 0) }}</b><p>Pendaftaran ditolak</p></div></article><article><span><i class="fa-solid fa-receipt"></i></span><div><b>{{ total_transactions }}</b><p>Total transaksi</p></div></article></div>
+
+                <section class="admin-transactions-table" aria-labelledby="transactions-title">
+                    <header><div><p class="admin-label">Enrollment queue</p><h2 id="transactions-title">Daftar transaksi</h2></div><div class="admin-transactions-tools"><div class="admin-transaction-filters"><button class="is-active" type="button" data-transaction-filter="all">Semua</button><button type="button" data-transaction-filter="pending">Menunggu</button><button type="button" data-transaction-filter="approved">Disetujui</button><button type="button" data-transaction-filter="declined">Ditolak</button></div><label><i class="fa-solid fa-magnifying-glass"></i><input type="search" placeholder="Cari peserta atau kelas" data-transaction-search></label></div></header>
+                    <div class="admin-transactions-list" data-transaction-list>
+                        {% for transaction in transactions %}
+                        <article class="admin-transaction-row is-{{ transaction.get('status_key', 'pending') }}" data-transaction-row data-status="{{ transaction.get('status_key', 'pending') }}" data-search-text="{{ transaction.get('user_id', '') }} {{ transaction.get('payer_name', '') }} {{ transaction.get('class_name', '') }} {{ transaction.get('category', '') }}">
+                            <div class="admin-transaction-row__participant"><span>{{ transaction.get('payer_name', transaction.get('user_id', '?'))[:1]|upper }}</span><div><b>{{ transaction.get('payer_name', transaction.get('user_id', 'Peserta')) }}</b><small>@{{ transaction.get('user_id', '-') }} &middot; {{ transaction.get('email', 'email belum diisi') }}</small></div></div>
+                            <div class="admin-transaction-row__class"><p>{{ transaction.get('category', 'Kelas') }}</p><b>{{ transaction.get('class_name', 'Kelas Cafe Coding') }}</b><small>{{ transaction.get('date_display', '-') }}</small></div>
+                            <div class="admin-transaction-row__payment"><span>{{ transaction.get('payment_method', 'Tanpa metode')|replace('_', ' ')|title }}</span><small>{{ transaction.get('phone', 'Telepon belum diisi') }}</small>{% if transaction.get('payment_reference') %}<small>Ref: {{ transaction.get('payment_reference') }}</small>{% endif %}</div>
+                            <div class="admin-transaction-row__decision"><span class="admin-transaction-row__status">{% if transaction.get('status_key') == 'approved' %}<i class="fa-solid fa-check"></i> Disetujui{% elif transaction.get('status_key') == 'declined' %}<i class="fa-solid fa-xmark"></i> Ditolak{% else %}<i class="fa-regular fa-clock"></i> Menunggu{% endif %}</span>{% if transaction.get('status_key') == 'pending' %}<div><form action="{{ url_for('review_transaction', transaction_id=transaction['_id']) }}" method="post"><input type="hidden" name="decision" value="approve"><input type="hidden" name="return_to" value="admin"><button type="submit" class="admin-transaction-approve" data-admin-decision="setujui akses kelas untuk {{ transaction.get('payer_name', transaction.get('user_id', 'peserta')) }}"><i class="fa-solid fa-check"></i> Setujui</button></form><form action="{{ url_for('review_transaction', transaction_id=transaction['_id']) }}" method="post"><input type="hidden" name="decision" value="decline"><input type="hidden" name="return_to" value="admin"><button type="submit" class="admin-transaction-decline" data-admin-decision="tolak pendaftaran {{ transaction.get('payer_name', transaction.get('user_id', 'peserta')) }}"><i class="fa-solid fa-xmark"></i> Tolak</button></form></div>{% elif transaction.get('reviewed_by') %}<small>oleh @{{ transaction.get('reviewed_by') }}</small>{% endif %}</div>
+                        </article>
+                        {% else %}<div class="admin-transactions-empty"><i class="fa-regular fa-folder-open"></i><h3>Belum ada transaksi.</h3><p>Pendaftaran kelas dari peserta akan muncul di halaman ini.</p></div>{% endfor %}
+                    </div>
+                    <p class="admin-transactions-no-result" hidden data-transaction-no-result>Tidak ada transaksi dengan filter atau pencarian tersebut.</p>
+                </section>
+            </div>
+        </section>
+    </main>
+
+    {% include 'components/footer.html' %}
+    <script src="{{ url_for('static', filename='js/components/site-shell.js') }}"></script>
+    <script src="{{ url_for('static', filename='js/pages/admin-transactions.js') }}"></script>
+</body>
+</html>

@@ -1,0 +1,86 @@
+<!doctype html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="description" content="Forum Cafe Coding untuk bertanya, berbagi progres, dan bertumbuh bersama komunitas belajar teknologi.">
+    <title>Forum Komunitas &mdash; Cafe Coding</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=DM+Mono:wght@400;500&family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css">
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/tokens.css') }}">
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/base.css') }}">
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/components.css') }}">
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/pages/forum.css') }}">
+</head>
+<body class="forum-page">
+    {% set active_page = 'forum' %}
+    {% include 'components/header.html' %}
+
+    <main>
+        <section class="forum-hero" aria-labelledby="forum-title">
+            <div class="forum-hero__grid" aria-hidden="true"></div>
+            <div class="forum-hero__orb" aria-hidden="true"></div>
+            <div class="page-shell forum-hero__content">
+                <p class="eyebrow eyebrow--blue"><span></span> Cafe Coding community</p>
+                <h1>Tempat bertanya.<br><em>Ruang untuk bertumbuh.</em></h1>
+                <p>Bawa rasa ingin tahu, progres kecil, atau kebuntuan Anda. Komunitas belajar lebih berarti ketika setiap orang berani memulai percakapan.</p>
+                <div class="forum-hero__stats" aria-label="Statistik forum"><span><b>{{ forums|length }}</b> obrolan</span><span><b>{{ total_comments }}</b> tanggapan</span><span><i></i> ruang diskusi terbuka</span></div>
+            </div>
+            <div class="forum-hero__signal" aria-hidden="true"><span>COMMUNITY_SIGNAL</span><b><i></i> ONLINE</b></div>
+        </section>
+
+        <section class="forum-shell section" aria-label="Ruang diskusi Cafe Coding">
+            <div class="page-shell forum-layout">
+                <aside class="forum-sidebar forum-sidebar--left">
+                    <p class="forum-sidebar__label">Navigate</p>
+                    <nav class="forum-nav" aria-label="Navigasi forum">
+                        <a class="is-active" href="#feed"><i class="fa-solid fa-sparkles"></i><span>Semua obrolan</span></a>
+                        <a href="/materi"><i class="fa-solid fa-book-open"></i><span>Materi &amp; kelas</span></a>
+                        <a href="/mentor"><i class="fa-solid fa-user-astronaut"></i><span>Mentor</span></a>
+                    </nav>
+                    <div class="forum-sidebar__hint"><i class="fa-regular fa-lightbulb"></i><b>Mulai dari yang kecil.</b><p>Satu pertanyaan yang jelas bisa membuka diskusi yang berarti.</p><button type="button" data-focus-composer>Tulis pertanyaan <i class="fa-solid fa-arrow-down"></i></button></div>
+                </aside>
+
+                <div class="forum-feed" id="feed">
+                    <form class="post-composer" action="{{ url_for('forum', username=user_info.username) }}" method="post" data-create-post>
+                        <div class="post-composer__author"><img src="{{ url_for('static', filename=user_info.get('profile_pic_real') or 'profile_pics/profile_placeholder.png') }}" alt="Foto profil {{ user_info.username }}"><div><b>{{ user_info.username }}</b><span><i></i> Siap berdiskusi</span></div></div>
+                        <label class="sr-only" for="post-content">Tulis postingan</label><textarea id="post-content" name="konten" maxlength="2000" required placeholder="Bagikan pertanyaan, progres, atau ide yang sedang Anda pikirkan..." data-compose-input></textarea>
+                        <div class="post-composer__footer"><span><i class="fa-regular fa-message"></i> Bersikap suportif dan spesifik agar diskusi lebih membantu.</span><div><small><b data-compose-count>0</b>/2000</small><button type="submit" data-create-submit><i class="fa-solid fa-paper-plane"></i> Bagikan</button></div></div><p class="post-composer__message" role="status" hidden data-compose-message></p>
+                    </form>
+
+                    <div class="feed-toolbar"><div><p class="forum-sidebar__label">Community feed</p><h2>Obrolan terbaru</h2></div><div class="feed-sort" aria-label="Urutkan obrolan"><button type="button" class="is-active" data-feed-sort="new">Terbaru</button><button type="button" data-feed-sort="popular">Terpopuler</button></div></div>
+
+                    <div class="posts" data-post-feed>
+                        {% for forum in forums %}
+                        <article class="post-card" id="post-{{ forum['_id'] }}" data-post-card data-timestamp="{{ forum.get('timestamp', 0) }}" data-likes="{{ forum.get('likes', 0) }}">
+                            <header class="post-card__header"><img src="{{ url_for('static', filename=forum.get('foto_profil') or 'profile_pics/profile_placeholder.png') }}" alt="Foto profil {{ forum.get('username', 'anggota') }}"><div><a href="/profil/{{ forum.get('username', '') }}">{{ forum.get('username', 'Anggota Cafe Coding') }}</a><span><b class="role-badge role-badge--{{ forum.get('role', 'member')|lower }}">{{ 'Admin' if forum.get('role') == 'admin' else 'Member' }}</b><i></i>{{ forum.get('post_data', 'Baru saja') }}</span></div></header>
+                            <div class="post-card__content"><p>{{ forum.get('konten', '') }}</p></div>
+                            <div class="post-card__meta"><span><i class="fa-solid fa-heart"></i> <b data-like-count>{{ forum.get('likes', 0) }}</b> apresiasi</span><span data-comment-count>{{ forum.get('comments', [])|length }} komentar</span></div>
+                            <div class="post-card__actions"><button type="button" class="post-action{% if forum.get('is_liked') %} is-liked{% endif %}" data-like-button data-post-id="{{ forum['_id'] }}" aria-pressed="{{ 'true' if forum.get('is_liked') else 'false' }}"><i class="{% if forum.get('is_liked') %}fa-solid{% else %}fa-regular{% endif %} fa-heart"></i><span>Suka</span></button><button type="button" class="post-action" data-comments-toggle data-post-id="{{ forum['_id'] }}" aria-expanded="false" aria-controls="comments-{{ forum['_id'] }}"><i class="fa-regular fa-comment"></i><span>Komentar</span></button></div>
+                            <section class="post-comments" id="comments-{{ forum['_id'] }}" hidden data-comments-panel>
+                                <div class="post-comments__list" data-comment-list>{% for comment in forum.get('comments', []) %}<article class="comment-card{% if loop.index > 2 %} is-extra{% endif %}" {% if loop.index > 2 %}hidden{% endif %}><img src="{{ url_for('static', filename=comment.get('foto_profil') or 'profile_pics/profile_placeholder.png') }}" alt="Foto profil {{ comment.get('username', 'anggota') }}"><div><header><a href="/profil/{{ comment.get('username', '') }}">{{ comment.get('username', 'Anggota') }}</a><span>{{ comment.get('post_data', '') }}</span></header><p>{{ comment.get('konten', '') }}</p></div></article>{% else %}<p class="post-comments__empty" data-comments-empty>Belum ada komentar. Jadilah yang pertama menanggapi.</p>{% endfor %}</div>
+                                {% if forum.get('comments', [])|length > 2 %}<button type="button" class="post-comments__more" data-show-more-comments>Tampilkan semua komentar</button>{% endif %}
+                                <form class="comment-composer" action="{{ url_for('forum_comment', username=user_info.username) }}" method="post" data-comment-form data-post-id="{{ forum['_id'] }}"><img src="{{ url_for('static', filename=user_info.get('profile_pic_real') or 'profile_pics/profile_placeholder.png') }}" alt="Foto profil Anda"><label class="sr-only" for="comment-{{ forum['_id'] }}">Tulis komentar</label><textarea id="comment-{{ forum['_id'] }}" name="konten" maxlength="1000" required placeholder="Tulis tanggapan yang membantu..."></textarea><button type="submit"><i class="fa-solid fa-arrow-up"></i><span>Kirim</span></button></form>
+                            </section>
+                        </article>
+                        {% else %}
+                        <div class="forum-empty"><i class="fa-regular fa-comments"></i><h3>Belum ada obrolan.</h3><p>Mulailah percakapan pertama untuk menyambut komunitas ke ruang ini.</p><button type="button" data-focus-composer>Tulis postingan pertama</button></div>
+                        {% endfor %}
+                    </div>
+                </div>
+
+                <aside class="forum-sidebar forum-sidebar--right">
+                    <section class="community-card"><p class="forum-sidebar__label">Community code</p><h2>Ruang yang aman untuk belajar.</h2><ul><li><i class="fa-solid fa-check"></i><span>Bertanya dengan konteks</span></li><li><i class="fa-solid fa-check"></i><span>Berikan masukan yang membangun</span></li><li><i class="fa-solid fa-check"></i><span>Rayakan progres sekecil apa pun</span></li></ul></section>
+                    <section class="community-card community-card--topics"><p class="forum-sidebar__label">Mulai diskusi</p><a href="/materi"><i class="fa-solid fa-code"></i><span><b>Materi yang dipelajari</b><small>Bagikan hal baru yang Anda temukan</small></span><i class="fa-solid fa-arrow-right"></i></a><a href="/mentor"><i class="fa-solid fa-compass"></i><span><b>Butuh arah?</b><small>Temukan mentor Cafe Coding</small></span><i class="fa-solid fa-arrow-right"></i></a></section>
+                </aside>
+            </div>
+        </section>
+    </main>
+
+    {% include 'components/footer.html' %}
+    <script src="{{ url_for('static', filename='js/components/site-shell.js') }}"></script>
+    <script src="{{ url_for('static', filename='js/pages/forum.js') }}"></script>
+</body>
+</html>

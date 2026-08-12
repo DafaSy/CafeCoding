@@ -1,0 +1,53 @@
+<header class="site-header" data-site-header>
+    <a class="brand" href="/" aria-label="Cafe Coding Home">
+        <img src="{{ url_for('static', filename='images/kk (1).png') }}" alt="Cafe Coding">
+        <span>Cafe<span> Coding</span></span>
+    </a>
+
+    <button class="nav-toggle" type="button" aria-label="Buka menu navigasi" aria-expanded="false" data-nav-toggle>
+        <span></span><span></span><span></span>
+    </button>
+
+    <nav class="site-nav" aria-label="Navigasi utama" data-site-nav>
+        <a class="site-nav__link{% if active_page|default('home') == 'home' %} is-active{% endif %}" href="/">Home</a>
+        <a class="site-nav__link{% if active_page|default('home') == 'about' %} is-active{% endif %}" href="/about">Tentang</a>
+        {% if user_info %}
+        <a class="site-nav__link{% if active_page|default('home') == 'mentor' %} is-active{% endif %}" href="/mentor">Mentor</a>
+        <a class="site-nav__link{% if active_page|default('home') == 'materi' %} is-active{% endif %}" href="/materi">Materi</a>
+        <a class="site-nav__link{% if active_page|default('home') == 'forum' %} is-active{% endif %}" href="/forum/{{ user_info.username }}">Forum</a>
+        <a class="site-nav__link{% if active_page|default('home') == 'contact' %} is-active{% endif %}" href="/hubungi_kami">Kontak</a>
+        {% else %}
+        <a class="site-nav__link" href="/login">Mentor</a>
+        <a class="site-nav__link" href="/login">Materi</a>
+        <a class="site-nav__link" href="/login">Forum</a>
+        <a class="site-nav__link{% if active_page|default('home') == 'contact' %} is-active{% endif %}" href="/hubungi_kami">Kontak</a>
+        {% endif %}
+    </nav>
+
+    <div class="site-header__account">
+        {% if user_info %}
+        <div class="account-menu">
+            <button class="account-menu__trigger" type="button" aria-expanded="false" data-account-toggle>
+                <span class="account-menu__avatar">{{ user_info.username[0]|upper }}</span>
+                <span class="account-menu__name">{{ user_info.username }}</span>
+                <i class="fa-solid fa-chevron-down"></i>
+            </button>
+            <div class="account-menu__panel" data-account-panel>
+                <p class="account-menu__label">Akun Anda</p>
+                {% if user_info.role == 'admin' %}
+                <a href="/administrator/dashboard/{{ user_info.username }}"><i class="fa-solid fa-chart-line"></i> Dashboard</a>
+                <a href="{{ url_for('admin_curriculum') }}"><i class="fa-solid fa-diagram-project"></i> Kurikulum &amp; modul</a>
+                <a href="/administrator/profile/{{ user_info.username }}"><i class="fa-solid fa-gear"></i> Pengaturan profil</a>
+                <a href="/administrator/transaksi/{{ user_info.username }}"><i class="fa-solid fa-receipt"></i> Transaksi</a>
+                {% else %}
+                <a href="/profil/{{ user_info.username }}"><i class="fa-solid fa-gear"></i> Pengaturan profil</a>
+                <a href="/pembelianku"><i class="fa-solid fa-bag-shopping"></i> Pembelianku</a>
+                {% endif %}
+                <button type="button" data-logout><i class="fa-solid fa-arrow-right-from-bracket"></i> Keluar</button>
+            </div>
+        </div>
+        {% else %}
+        <a class="header-login" href="/login">Masuk <i class="fa-solid fa-arrow-right"></i></a>
+        {% endif %}
+    </div>
+</header>

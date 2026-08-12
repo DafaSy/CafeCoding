@@ -1,0 +1,19 @@
+* { box-sizing: border-box; }
+html { scroll-behavior: smooth; }
+body { margin: 0; color: var(--ink); background: var(--page); font-family: "Manrope", Arial, sans-serif; }
+body, button, a { -webkit-font-smoothing: antialiased; }
+a { color: inherit; }
+button { font: inherit; }
+
+.page-shell { width: min(100% - 4.8rem, 144rem); margin: 0 auto; }
+.section { position: relative; padding: 13rem 0; overflow: hidden; }
+.section--dark { color: #fff; background: #070b14; }
+.eyebrow { display: inline-flex; align-items: center; gap: .9rem; margin: 0 0 1.9rem; color: var(--violet); font-family: "DM Mono", monospace; font-size: 1.1rem; font-weight: 500; letter-spacing: .12em; text-transform: uppercase; }
+.eyebrow span { width: 2.9rem; height: 1px; background: currentColor; }
+.eyebrow--light { color: #a8efff; }
+.eyebrow--blue { color: #75adff; }
+.section-heading { width: min(100%, 78rem); margin: 0 auto 6.5rem; }
+.section-heading--center { text-align: center; }
+.section-heading h2, .stack-copy h2, .path-heading h2, .cta-card h2 { margin: 0; font-size: clamp(4rem, 5vw, 6.5rem); font-weight: 800; letter-spacing: -.075em; line-height: 1.04; }
+.section-heading h2 em, .stack-copy h2 em, .path-heading h2 em, .cta-card h2 em { color: var(--violet); font-style: normal; }
+.section-heading > p:last-child { max-width: 62rem; margin: 2rem auto 0; color: var(--muted); font-size: 1.65rem; line-height: 1.75; }

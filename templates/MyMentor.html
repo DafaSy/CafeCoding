@@ -1,0 +1,86 @@
+<!doctype html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="description" content="Temukan mentor Cafe Coding yang membantu perjalanan belajar dan proyek teknologi Anda.">
+    <title>Mentor — Cafe Coding</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=DM+Mono:wght@400;500&family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css">
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/tokens.css') }}">
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/base.css') }}">
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/components.css') }}">
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/pages/mentor.css') }}">
+</head>
+<body class="mentor-page">
+    {% set active_page = 'mentor' %}
+    {% include 'components/header.html' %}
+
+    <main>
+        <section class="mentor-hero" aria-labelledby="mentor-title">
+            <div class="mentor-hero__grid" aria-hidden="true"></div>
+            <div class="mentor-hero__orb mentor-hero__orb--one" aria-hidden="true"></div>
+            <div class="mentor-hero__orb mentor-hero__orb--two" aria-hidden="true"></div>
+            <div class="page-shell mentor-hero__content">
+                <p class="eyebrow eyebrow--blue"><span></span> Learn with people who build</p>
+                <h1 id="mentor-title">Punya arah lebih jelas.<br><em>Belajar lebih berani.</em></h1>
+                <p>Mentor Cafe Coding hadir untuk membantu Anda menghubungkan materi dengan dunia nyata—mulai dari memecah masalah, membangun proyek, sampai memperluas cara berpikir.</p>
+                <div class="mentor-hero__actions"><a class="button button--light" href="#daftar-mentor">Temui mentor <i class="fa-solid fa-arrow-down"></i></a><a class="button button--glass" href="/forum/{{ user_info.username }}">Masuk ke forum</a></div>
+                <div class="mentor-hero__trust"><span><i class="fa-solid fa-circle-check"></i> Perspektif praktisi</span><span><i class="fa-solid fa-circle-check"></i> Umpan balik yang relevan</span><span><i class="fa-solid fa-circle-check"></i> Teman diskusi untuk bertumbuh</span></div>
+            </div>
+            <div class="mentor-hero__signal"><i></i> Mentor network available</div>
+        </section>
+
+        <section class="mentor-principles section" aria-labelledby="principles-title">
+            <div class="page-shell">
+                <header class="section-heading section-heading--center"><p class="eyebrow"><span></span> More than answers</p><h2 id="principles-title">Mentoring yang membantu<br><em>Anda tetap bergerak.</em></h2><p>Bukan sekadar memberi jawaban, tetapi membantu Anda memahami proses, melihat kemungkinan, dan percaya pada langkah sendiri.</p></header>
+                <div class="mentor-principles__grid">
+                    <article><span>01</span><i class="fa-solid fa-route"></i><h3>Berikan arah</h3><p>Urai masalah yang terasa besar menjadi langkah yang lebih masuk akal untuk dikerjakan.</p></article>
+                    <article><span>02</span><i class="fa-regular fa-comments"></i><h3>Jadi ruang diskusi</h3><p>Tukar sudut pandang, minta masukan, dan temukan cara belajar yang paling pas untuk Anda.</p></article>
+                    <article><span>03</span><i class="fa-solid fa-hammer"></i><h3>Dorong praktik</h3><p>Hubungkan konsep dengan implementasi agar setiap materi meninggalkan jejak pada karya Anda.</p></article>
+                </div>
+            </div>
+        </section>
+
+        <section class="mentor-directory section" id="daftar-mentor" aria-labelledby="directory-title">
+            <div class="page-shell">
+                <header class="mentor-directory__heading"><div><p class="eyebrow eyebrow--blue"><span></span> Meet the mentors</p><h2 id="directory-title">Orang-orang yang<br><em>siap berdiskusi.</em></h2></div><p>Setiap mentor membawa pengalaman dan cara pandang unik untuk membantu perjalanan belajar Anda.</p></header>
+
+                {% with messages = get_flashed_messages(with_categories=true) %}
+                {% if messages %}
+                <div class="mentor-flash" role="status">{% for category, message in messages %}<p class="mentor-flash--{{ category }}">{{ message }}</p>{% endfor %}</div>
+                {% endif %}
+                {% endwith %}
+
+                {% if user_info.role == 'admin' %}
+                <details class="mentor-admin-panel"><summary><span><i class="fa-solid fa-user-plus"></i> Kelola daftar mentor</span><i class="fa-solid fa-chevron-down"></i></summary><form action="/mentor_kami" method="post" enctype="multipart/form-data"><label>Nama mentor<input type="text" name="name" required placeholder="Nama mentor"></label><label>Deskripsi<textarea name="description" required placeholder="Keahlian atau peran mentor"></textarea></label><label>Upload foto<input type="file" name="file" accept="image/png,image/jpeg,image/webp,image/gif"></label><label>atau link foto<input type="url" name="photo_url" placeholder="https://..."></label><button type="submit">Tambahkan mentor <i class="fa-solid fa-arrow-right"></i></button></form></details>
+                {% endif %}
+
+                <div class="mentor-grid">
+                    {% for mentor in mentors %}
+                    <article class="mentor-card">
+                        <div class="mentor-card__photo">
+                            {% if mentor.get('photo_url') %}<img src="{{ mentor.get('photo_url') }}" alt="Foto {{ mentor.get('name', 'mentor') }}">{% elif mentor.get('file') %}<img src="{{ url_for('static', filename='images/' + mentor.get('file')) }}" alt="Foto {{ mentor.get('name', 'mentor') }}">{% else %}<img src="{{ url_for('static', filename='profile_pics/profile_placeholder.png') }}" alt="Foto mentor">{% endif %}
+                            <span><i class="fa-solid fa-circle"></i> Available for discussion</span>
+                        </div>
+                        <div class="mentor-card__body"><p class="mentor-card__label">Cafe Coding mentor</p><h3>{{ mentor.get('name', 'Mentor Cafe Coding') }}</h3><p>{{ mentor.get('description', 'Siap membantu Anda membangun fondasi dan proyek teknologi.') }}</p><div class="mentor-card__footer"><span><i class="fa-regular fa-calendar"></i> Bergabung {{ mentor.get('tanggal_kirim', 'baru') }}</span>{% if user_info.role == 'admin' %}<button type="button" class="mentor-delete" data-mentor-id="{{ mentor['_id'] }}"><i class="fa-regular fa-trash-can"></i><span>Hapus</span></button>{% endif %}</div>{% if user_info.role == 'admin' %}<details class="mentor-edit-panel"><summary><i class="fa-solid fa-pen-to-square"></i> Edit mentor <i class="fa-solid fa-chevron-down"></i></summary><form action="{{ url_for('edit_mentor', mentor_id=mentor['_id']) }}" method="post" enctype="multipart/form-data"><label>Nama *<input name="name" value="{{ mentor.get('name', '') }}" required></label><label>Deskripsi *<textarea name="description" required>{{ mentor.get('description', '') }}</textarea></label><label>Upload foto baru<input name="file" type="file" accept="image/png,image/jpeg,image/webp,image/gif"></label><label>Link foto baru<input name="photo_url" type="url" value="{{ mentor.get('photo_url', '') }}" placeholder="https://..."></label><label class="mentor-edit-panel__check"><input type="checkbox" name="remove_photo_url"><span>Hapus link foto eksternal.</span></label><button type="submit"><i class="fa-solid fa-floppy-disk"></i> Simpan perubahan</button></form></details>{% endif %}</div>
+                    </article>
+                    {% else %}
+                    <div class="mentor-empty"><i class="fa-solid fa-user-astronaut"></i><h3>Mentor baru sedang disiapkan.</h3><p>Sementara itu, Anda bisa mulai berdiskusi dan bertanya di forum Cafe Coding.</p><a href="/forum/{{ user_info.username }}">Buka forum <i class="fa-solid fa-arrow-right"></i></a></div>
+                    {% endfor %}
+                </div>
+            </div>
+        </section>
+
+        <section class="mentor-flow section" aria-labelledby="flow-title"><div class="page-shell mentor-flow__layout"><div><p class="eyebrow eyebrow--blue"><span></span> A simple mentoring loop</p><h2 id="flow-title">Bawa pertanyaan.<br><em>Bawa pulang arah.</em></h2><p>Gunakan sesi diskusi untuk memperjelas apa yang sedang Anda pelajari, apa yang sedang dibangun, dan apa yang perlu dicoba berikutnya.</p></div><div class="mentor-flow__steps"><article><b>01</b><span><i class="fa-solid fa-circle-question"></i><h3>Ceritakan konteks</h3><p>Bagikan tujuan atau hambatan yang sedang Anda hadapi.</p></span></article><article><b>02</b><span><i class="fa-solid fa-lightbulb"></i><h3>Bedah kemungkinan</h3><p>Lihat masalah dari beberapa sudut agar pilihan Anda lebih sadar.</p></span></article><article><b>03</b><span><i class="fa-solid fa-play"></i><h3>Coba langkah berikutnya</h3><p>Ubah diskusi menjadi eksperimen kecil yang bisa langsung dilakukan.</p></span></article></div></div></section>
+
+        <section class="mentor-cta section"><div class="page-shell mentor-cta__card"><div><p class="eyebrow eyebrow--blue"><span></span> Keep building</p><h2>Arah yang baik dimulai<br>dari <em>percakapan yang tepat.</em></h2><p>Mulai dari materi yang sedang Anda pelajari, lalu bawa rasa ingin tahu Anda ke komunitas.</p></div><a class="button button--light" href="/materi">Lanjut ke materi <i class="fa-solid fa-arrow-right"></i></a></div></section>
+    </main>
+
+    {% include 'components/footer.html' %}
+    <script src="{{ url_for('static', filename='js/components/site-shell.js') }}"></script>
+    <script src="{{ url_for('static', filename='js/pages/mentor.js') }}"></script>
+</body>
+</html>

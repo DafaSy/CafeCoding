@@ -1,0 +1,8 @@
+/* Kompatibilitas ringan untuk halaman admin lama yang kehilangan asset bawaannya. */
+body { background: #f4f6f9; }
+.wrapper { min-height: 100vh; }
+.main-header, .logo-header { background: #262b47; color: #fff; }
+.main-header a, .logo-header a { color: inherit; }
+.sidebar { background: #fff; border-right: 1px solid #e9ecef; }
+.page-inner { padding: 1.5rem; }
+.card { border: 0; box-shadow: 0 .125rem .25rem rgba(0, 0, 0, .075); }

@@ -1,0 +1,69 @@
+<!doctype html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="description" content="Pengaturan profil akun Cafe Coding.">
+    <title>Pengaturan Profil &mdash; Cafe Coding</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=DM+Mono:wght@400;500&family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css">
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/tokens.css') }}">
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/base.css') }}">
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/components.css') }}">
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/pages/profile.css') }}">
+</head>
+<body class="profile-page">
+    {% set active_page = 'profile' %}
+    {% include 'components/header.html' %}
+
+    <main>
+        <section class="profile-hero">
+            <div class="profile-hero__grid" aria-hidden="true"></div>
+            <div class="page-shell">
+                <a class="profile-back" href="{% if user_info.role == 'admin' %}{{ url_for('admin_home', username=user_info.username) }}{% else %}/pembelianku{% endif %}"><i class="fa-solid fa-arrow-left"></i> Kembali ke {% if user_info.role == 'admin' %}dashboard admin{% else %}pembelianku{% endif %}</a>
+                <div class="profile-hero__layout">
+                    <div class="profile-avatar" data-profile-avatar>
+                        <img src="{{ url_for('static', filename=user_data.get('profile_pic_real') or 'profile_pics/profile_placeholder.png') }}" alt="Foto profil {{ user_info.username }}" data-profile-avatar-image>
+                        <span>{{ user_info.username[:1]|upper }}</span>
+                    </div>
+                    <div class="profile-hero__copy"><p class="eyebrow eyebrow--blue"><span></span> {% if user_info.role == 'admin' %}Administrator account{% else %}Account settings{% endif %}</p><h1>{{ user_data.get('name') or user_info.username }}</h1><p>@{{ user_info.username }} &middot; <span>{{ 'Administrator' if user_info.role == 'admin' else 'Peserta Cafe Coding' }}</span></p>{% if user_data.get('profile_info') %}<small>{{ user_data.get('profile_info') }}</small>{% endif %}</div>
+                    <div class="profile-hero__actions"><a href="/forum/{{ user_info.username }}"><i class="fa-regular fa-comments"></i> Forum</a>{% if user_info.role != 'admin' %}<a href="/pembelianku"><i class="fa-solid fa-bag-shopping"></i> Pembelianku</a>{% else %}<a href="{{ url_for('admin_curriculum') }}"><i class="fa-solid fa-diagram-project"></i> Kurikulum</a>{% endif %}</div>
+                </div>
+            </div>
+        </section>
+
+        <section class="profile-workspace section">
+            <div class="page-shell profile-layout">
+                <aside class="profile-sidebar">
+                    <div class="profile-sidebar__nav"><p>Account center</p><a class="is-active" href="#profile-form"><i class="fa-regular fa-user"></i> Informasi profil</a><a href="#profile-photo"><i class="fa-regular fa-image"></i> Foto profil</a><a href="#profile-note"><i class="fa-solid fa-shield-halved"></i> Privasi akun</a></div>
+                    <div class="profile-stats"><article><span><i class="fa-solid fa-{% if user_info.role == 'admin' %}receipt{% else %}bag-shopping{% endif %}"></i></span><b>{{ profile_stats.get('purchases', 0) }}</b><small>{% if user_info.role == 'admin' %}transaksi tercatat{% else %}pendaftaran kelas{% endif %}</small></article><article><span><i class="fa-regular fa-comments"></i></span><b>{{ profile_stats.get('forum_posts', 0) }}</b><small>postingan forum</small></article></div>
+                    <div class="profile-sidebar__help"><i class="fa-regular fa-circle-question"></i><div><b>Butuh bantuan?</b><p>Hubungi tim Cafe Coding bila ada kendala dengan akun.</p><a href="/hubungi_kami">Buka kontak <i class="fa-solid fa-arrow-right"></i></a></div></div>
+                </aside>
+
+                <div class="profile-main">
+                    <section class="profile-form-card" id="profile-form" aria-labelledby="profile-title">
+                        <header><div><p class="eyebrow eyebrow--blue"><span></span> Personal details</p><h2 id="profile-title">Pengaturan profil</h2><p>Perbarui informasi yang akan tampil pada akun dan aktivitas komunitas Anda.</p></div><span><i class="fa-solid fa-lock"></i> Disimpan aman</span></header>
+                        <form action="{% if user_info.role == 'admin' %}{{ url_for('save_img') }}{% else %}{{ url_for('save_user') }}{% endif %}" method="post" enctype="multipart/form-data" data-profile-form>
+                            <section class="profile-photo-field" id="profile-photo"><div class="profile-photo-field__preview"><img src="{{ url_for('static', filename=user_data.get('profile_pic_real') or 'profile_pics/profile_placeholder.png') }}" alt="Preview foto profil" data-profile-preview><span>{{ user_info.username[:1]|upper }}</span></div><div><b>Foto profil</b><p>Gunakan JPG, PNG, WEBP, atau GIF. Foto ini akan terlihat di forum.</p><label class="profile-file-button"><input type="file" name="file_give" accept="image/jpeg,image/png,image/webp,image/gif" data-profile-file><i class="fa-solid fa-arrow-up-from-bracket"></i> Pilih foto</label></div></section>
+                            <label>Nama lengkap *<input name="name_give" type="text" value="{{ user_data.get('name') or '' }}" autocomplete="name" minlength="2" maxlength="80" required></label>
+                            <label>Username<input type="text" value="@{{ user_info.username }}" disabled><small>Username digunakan sebagai identitas akun dan tidak dapat diubah dari halaman ini.</small></label>
+                            <label class="profile-field--wide">Email<input name="email_give" type="email" value="{{ user_data.get('email') or '' }}" autocomplete="email" maxlength="160" placeholder="nama@email.com"><small>Digunakan untuk komunikasi terkait kelas, bukan ditampilkan ke pengguna lain.</small></label>
+                            <label class="profile-field--wide">Bio singkat<textarea name="profile_info_give" maxlength="500" rows="4" placeholder="Ceritakan fokus belajar atau minat Anda di Cafe Coding.">{{ user_data.get('profile_info') or '' }}</textarea><small><span data-bio-count>0</span>/500 karakter</small></label>
+                            <div class="profile-form__footer"><p id="profile-note"><i class="fa-solid fa-circle-info"></i> Email dan bio dapat dikosongkan. Perubahan nama serta foto akan muncul di forum setelah disimpan.</p><button class="button button--primary" type="submit" data-profile-submit>Simpan perubahan <i class="fa-solid fa-arrow-right"></i></button></div>
+                            <p class="profile-feedback" data-profile-feedback role="status" aria-live="polite"></p>
+                        </form>
+                    </section>
+
+                    <section class="profile-security"><span><i class="fa-solid fa-fingerprint"></i></span><div><p class="eyebrow"><span></span> Account privacy</p><h2>Identitas akun tetap terlindungi.</h2><p>Username dan peran akun dikelola oleh sistem Cafe Coding. Hanya informasi yang Anda isi pada formulir ini yang dapat diperbarui dari halaman profil.</p></div><span class="profile-security__role"><i class="fa-solid fa-{% if user_info.role == 'admin' %}user-shield{% else %}user-check{% endif %}"></i> {{ 'Administrator' if user_info.role == 'admin' else 'Member' }}</span></section>
+                </div>
+            </div>
+        </section>
+    </main>
+
+    {% include 'components/footer.html' %}
+    <script src="{{ url_for('static', filename='js/components/site-shell.js') }}"></script>
+    <script src="{{ url_for('static', filename='js/pages/profile.js') }}"></script>
+</body>
+</html>

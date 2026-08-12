@@ -1,0 +1,37 @@
+/* Admin-only decision controls on the public-facing transaction workflow. */
+.transaction-state.is-declined .transaction-state__icon { color: #b44759; background: #fff0f2; }
+.transaction-state.is-declined .button { color: #fff; background: #a74a5a; box-shadow: 0 1rem 2rem rgba(167, 74, 90, .16); }
+.transaction-admin-intro { display: grid; grid-template-columns: auto minmax(0, 1fr); gap: 1.2rem; align-items: center; min-height: 18rem; padding: clamp(1.35rem, 3vw, 2.4rem); border: 1px solid #cfe0f6; border-radius: 1.55rem; color: #4a6688; background: linear-gradient(125deg, #f1f7ff, #fff); box-shadow: 0 1.8rem 4.5rem rgba(28, 51, 93, .08); }.transaction-admin-intro > span { display: grid; width: 5rem; height: 5rem; place-items: center; border-radius: 1.25rem; color: #3778c6; background: #dfeeff; font-size: 1.8rem; }.transaction-admin-intro h2 { margin: .75rem 0 0; color: #2d4668; font-size: clamp(1.85rem, 3.2vw, 3rem); letter-spacing: -.065em; line-height: 1.08; }.transaction-admin-intro p:not(.eyebrow) { max-width: 60rem; margin: .8rem 0 0; color: #71849e; font-size: .8rem; line-height: 1.65; }
+
+.transaction-review { overflow: hidden; border: 1px solid #d9e5f2; border-radius: 1.35rem; background: #fff; box-shadow: 0 1.6rem 4rem rgba(31, 54, 94, .07); }
+.transaction-review > header { display: flex; align-items: start; justify-content: space-between; gap: 1.2rem; padding: 1.5rem; border-bottom: 1px solid #e7edf5; background: linear-gradient(110deg, #f7faff, #fff); }
+.transaction-review h2 { margin: .75rem 0 0; color: #2c4262; font-size: 1.65rem; letter-spacing: -.055em; }
+.transaction-review header p:not(.eyebrow) { max-width: 55rem; margin: .6rem 0 0; color: #7b8ba1; font-size: .75rem; line-height: 1.6; }
+.transaction-review > header > span { display: inline-flex; flex: none; align-items: center; gap: .45rem; padding: .55rem .65rem; border: 1px solid #c9dff6; border-radius: .6rem; color: #4076b9; background: #ecf5ff; font-size: .65rem; font-weight: 800; }
+.transaction-review__list { display: grid; gap: .7rem; padding: 1rem; }
+.transaction-review-card { display: grid; grid-template-columns: minmax(0, 1fr) minmax(13rem, .8fr) auto; gap: 1rem; align-items: center; padding: 1rem; border: 1px solid #e0e8f2; border-radius: .9rem; background: #fcfdff; }
+.transaction-review-card.is-approved { border-color: #c5e9da; background: #f7fffb; }
+.transaction-review-card.is-declined { border-color: #efd3d8; background: #fffafb; }
+.transaction-review-card__identity { display: grid; grid-template-columns: auto minmax(0, 1fr); gap: .65rem; align-items: center; }
+.transaction-review-card__identity > span { display: grid; width: 2.8rem; height: 2.8rem; place-items: center; border-radius: .75rem; color: #3d75bb; background: #e7f1ff; font-size: .8rem; font-weight: 800; }
+.transaction-review-card__identity div, .transaction-review-card__info { display: grid; gap: .23rem; min-width: 0; }
+.transaction-review-card__identity b { overflow: hidden; color: #3c5474; font-size: .75rem; text-overflow: ellipsis; white-space: nowrap; }
+.transaction-review-card__identity small, .transaction-review-card__info span { overflow: hidden; color: #8190a4; font-size: .63rem; text-overflow: ellipsis; white-space: nowrap; }
+.transaction-review-card__info span:last-child { color: #547398; text-transform: capitalize; }
+.transaction-review-card__action { display: flex; flex-wrap: wrap; justify-content: end; gap: .45rem; align-items: center; }
+.transaction-review-card__status { padding: .38rem .5rem; border-radius: .4rem; color: #a87528; background: #fff1d9; font-size: .6rem; font-weight: 800; white-space: nowrap; }
+.is-approved .transaction-review-card__status { color: #25805e; background: #e4f8ee; }
+.is-declined .transaction-review-card__status { color: #ae4c5c; background: #fff0f2; }
+.transaction-review-card__action form { margin: 0; }
+.transaction-review-card__action button { display: inline-flex; align-items: center; justify-content: center; gap: .38rem; min-height: 2.35rem; padding: 0 .55rem; border-radius: .5rem; font-size: .62rem; font-weight: 800; cursor: pointer; }
+.review-approve { border: 1px solid #bde6d3; color: #187154; background: #eafbf3; }
+.review-approve:hover { border-color: #74caa6; background: #d9f7e9; }
+.review-decline { border: 1px solid #f1d3d8; color: #a64b5b; background: #fff5f6; }
+.review-decline:hover { border-color: #dfa5af; background: #ffebee; }
+.transaction-review-card__reviewer { color: #768ba3; font-size: .62rem; }
+.transaction-review__empty { display: grid; min-height: 13rem; place-content: center; gap: .45rem; padding: 2rem; color: #7d8da3; text-align: center; }
+.transaction-review__empty > i { color: #4ba17d; font-size: 1.8rem; }
+.transaction-review__empty b { color: #4c637f; font-size: .8rem; }
+.transaction-review__empty p { margin: 0; font-size: .68rem; }
+
+@media (max-width: 760px) { .transaction-admin-intro { grid-template-columns: 1fr; }.transaction-review > header { flex-direction: column; }.transaction-review-card { grid-template-columns: 1fr; gap: .7rem; }.transaction-review-card__action { justify-content: start; }.transaction-review-card__action form { flex: 1; }.transaction-review-card__action button { width: 100%; } }

@@ -1,0 +1,57 @@
+<footer class="site-footer">
+    <div class="site-footer__glow" aria-hidden="true"></div>
+    <div class="site-footer__inner">
+        <div class="site-footer__brand">
+            <a class="brand brand--footer" href="/" aria-label="Cafe Coding Home">
+                <img src="{{ url_for('static', filename='images/kk (1).png') }}" alt="Cafe Coding">
+                <span>Cafe<span> Coding</span></span>
+            </a>
+            <p>Tempat ide bertemu kode. Belajar, berkarya, dan bertumbuh bersama komunitas teknologi.</p>
+            <div class="footer-socials" aria-label="Media sosial">
+                <a href="#" aria-label="Instagram"><i class="fa-brands fa-instagram"></i></a>
+                <a href="#" aria-label="GitHub"><i class="fa-brands fa-github"></i></a>
+                <a href="#" aria-label="LinkedIn"><i class="fa-brands fa-linkedin-in"></i></a>
+            </div>
+        </div>
+
+        <div class="site-footer__links">
+            <div>
+                <h2>Jelajahi</h2>
+                <a href="/about">Tentang kami</a>
+                <a href="/materi">Kelas</a>
+                <a href="/mentor">Mentor</a>
+                {% if user_info %}
+                <a href="/forum/{{ user_info.username }}">Forum</a>
+                {% else %}
+                <a href="/login">Forum</a>
+                {% endif %}
+            </div>
+            <div>
+                <h2>Akun</h2>
+                {% if user_info %}
+                {% if user_info.role == 'admin' %}
+                <a href="/administrator/profile/{{ user_info.username }}">Pengaturan profil</a>
+                <a href="/administrator/transaksi/{{ user_info.username }}">Transaksi</a>
+                {% else %}
+                <a href="/profil/{{ user_info.username }}">Pengaturan profil</a>
+                <a href="/pembelianku">Pembelianku</a>
+                {% endif %}
+                <button type="button" data-logout>Keluar</button>
+                {% else %}
+                <a href="/login">Masuk</a>
+                <a href="/login">Buat akun</a>
+                {% endif %}
+            </div>
+            <div>
+                <h2>Hubungi</h2>
+                <a href="/hubungi_kami">Kirim pesan</a>
+                <a href="mailto:hello@cafecoding.id">hello@cafecoding.id</a>
+                <span>Indonesia</span>
+            </div>
+        </div>
+    </div>
+    <div class="site-footer__bottom">
+        <span>© 2026 Cafe Coding. Dibuat untuk terus belajar.</span>
+        <span>Build with curiosity <i class="fa-solid fa-sparkles"></i></span>
+    </div>
+</footer>

@@ -1,0 +1,197 @@
+<!doctype html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="description" content="Workspace admin untuk menyusun modul dan materi kelas Cafe Coding.">
+    <title>Kurikulum &amp; Modul &mdash; Admin Cafe Coding</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=DM+Mono:wght@400;500&family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css">
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/tokens.css') }}">
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/base.css') }}">
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/components.css') }}">
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/pages/admin.css') }}">
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/pages/curriculum.css') }}">
+</head>
+<body class="admin-page curriculum-page">
+    {% set active_page = 'admin' %}
+    {% include 'components/header.html' %}
+
+    <main>
+        <section class="curriculum-hero">
+            <div class="curriculum-hero__grid" aria-hidden="true"></div>
+            <div class="page-shell">
+                <p class="eyebrow eyebrow--blue"><span></span> Curriculum workspace</p>
+                <h1>Susun materi.<br><em>Bentuk perjalanan belajar.</em></h1>
+                <p>Kelompokkan materi ke dalam modul yang jelas sehingga setiap kelas terasa terarah bagi peserta.</p>
+            </div>
+        </section>
+
+        <section class="curriculum-workspace section">
+            <div class="page-shell">
+                {% with messages = get_flashed_messages(with_categories=true) %}
+                {% if messages %}
+                <div class="curriculum-flash" role="status">
+                    {% for category, message in messages %}<p class="curriculum-flash--{{ category }}">{{ message }}</p>{% endfor %}
+                </div>
+                {% endif %}
+                {% endwith %}
+
+                <div class="curriculum-layout">
+                    <aside class="curriculum-sidebar">
+                        <div class="curriculum-sidebar__top">
+                            <p class="admin-label">Class library</p>
+                            <a href="/materi?manage=1"><i class="fa-solid fa-circle-plus"></i> Tambah kelas</a>
+                        </div>
+                        <form action="{{ url_for('admin_curriculum') }}" method="get" class="curriculum-course-picker">
+                            <label for="course-picker">Pilih kelas</label>
+                            <select id="course-picker" name="class_id" data-auto-submit>
+                                {% for course in courses %}<option value="{{ course['_id'] }}" {% if selected_course and course['_id'] == selected_course['_id'] %}selected{% endif %}>{{ course.get('nama_kelas', 'Kelas Cafe Coding') }}</option>{% else %}<option>Tidak ada kelas</option>{% endfor %}
+                            </select>
+                        </form>
+                        <nav class="curriculum-course-list" aria-label="Daftar kelas">
+                            {% for course in courses %}
+                            <a href="{{ url_for('admin_curriculum', class_id=course['_id']) }}" class="{% if selected_course and course['_id'] == selected_course['_id'] %}is-active{% endif %}">
+                                <span>{% if course.get('cover_image_url') %}<img src="{{ course.get('cover_image_url') }}" alt="">{% elif course.get('gambar_kelas') %}<img src="{{ url_for('static', filename='images/' + course.get('gambar_kelas')) }}" alt="">{% else %}<i class="fa-solid fa-code"></i>{% endif %}</span>
+                                <div><b>{{ course.get('nama_kelas', 'Kelas Cafe Coding') }}</b><small>{{ course.get('category', 'Kelas') }}</small></div>
+                            </a>
+                            {% else %}<p class="curriculum-sidebar__empty">Belum ada kelas. Tambahkan kelas terlebih dahulu.</p>{% endfor %}
+                        </nav>
+                    </aside>
+
+                    <div class="curriculum-main">
+                        {% if selected_course %}
+                        <section class="course-workspace-head">
+                            <div class="course-workspace-head__cover">
+                                {% if selected_course.get('cover_image_url') %}<img src="{{ selected_course.get('cover_image_url') }}" alt="Cover {{ selected_course.get('nama_kelas') }}">{% elif selected_course.get('gambar_kelas') %}<img src="{{ url_for('static', filename='images/' + selected_course.get('gambar_kelas')) }}" alt="Cover {{ selected_course.get('nama_kelas') }}">{% else %}<i class="fa-solid fa-code"></i>{% endif %}
+                            </div>
+                            <div>
+                                <p class="admin-label">Selected class</p>
+                                <h2>{{ selected_course.get('nama_kelas', 'Kelas Cafe Coding') }}</h2>
+                                <p>{{ selected_course.get('deskripsi_kelas', 'Susun pengalaman belajar untuk kelas ini.') }}</p>
+                                <div><span><b>{{ modules|length }}</b> modul</span><span><b>{{ total_lessons }}</b> materi</span><a href="{{ url_for('course_content', materi_id=selected_course['_id']) }}">Preview kelas <i class="fa-solid fa-arrow-up-right-from-square"></i></a></div>
+                            </div>
+                        </section>
+
+                        <div class="curriculum-editor-grid">
+                            <details class="curriculum-form-card" open>
+                                <summary><span><i class="fa-solid fa-folder-plus"></i> Tambah modul</span><i class="fa-solid fa-chevron-down"></i></summary>
+                                <form action="{{ url_for('add_module') }}" method="post">
+                                    <input type="hidden" name="class_id" value="{{ selected_course['_id'] }}">
+                                    <label>Judul modul *<input name="title" required placeholder="Contoh: Persiapan belajar"></label>
+                                    <label>Urutan modul<input name="order" type="number" min="1" placeholder="Otomatis bila kosong"></label>
+                                    <label class="is-wide">Deskripsi singkat<textarea name="description" placeholder="Tujuan atau konteks dari modul ini."></textarea></label>
+                                    <button type="submit">Tambahkan modul <i class="fa-solid fa-arrow-right"></i></button>
+                                </form>
+                            </details>
+                            <details class="curriculum-form-card {% if not modules %}is-disabled{% endif %}" {% if modules %}open{% endif %}>
+                                <summary><span><i class="fa-solid fa-file-circle-plus"></i> Tambah materi</span><i class="fa-solid fa-chevron-down"></i></summary>
+                                {% if modules %}
+                                <form action="{{ url_for('add_lesson') }}" method="post">
+                                    <label>Masukkan ke modul *<select name="module_id" required>{% for module in modules %}<option value="{{ module['_id'] }}">{{ module.get('order') or loop.index }}. {{ module.get('title', 'Modul tanpa judul') }}</option>{% endfor %}</select></label>
+                                    <label>Urutan materi<input name="order" type="number" min="1" placeholder="Otomatis bila kosong"></label>
+                                    <label class="is-wide">Judul materi *<input name="title" required placeholder="Contoh: Pengenalan kelas"></label>
+                                    <label class="is-wide">Isi / catatan materi<textarea name="content" placeholder="Ringkasan materi, instruksi, atau hal penting yang perlu peserta ketahui."></textarea></label>
+                                    <div class="lesson-block-builder" data-block-builder>
+                                        <div class="lesson-block-builder__head"><div><b>Section materi</b><small>Rangkai pengalaman belajar yang lebih visual dan terstruktur.</small></div><span>Opsional</span></div>
+                                        <div class="lesson-block-list" data-block-list></div>
+                                        <div class="lesson-block-actions" aria-label="Tambah section materi">
+                                            <button type="button" data-add-block="heading"><i class="fa-solid fa-heading"></i> Headline</button>
+                                            <button type="button" data-add-block="subheading"><i class="fa-solid fa-text-height"></i> Subjudul</button>
+                                            <button type="button" data-add-block="text"><i class="fa-solid fa-align-left"></i> Isi</button>
+                                            <button type="button" data-add-block="image"><i class="fa-regular fa-image"></i> Gambar</button>
+                                            <button type="button" data-add-block="video"><i class="fa-solid fa-circle-play"></i> Video</button>
+                                            <button type="button" data-add-block="code"><i class="fa-solid fa-code"></i> Kode</button>
+                                        </div>
+                                        <input type="hidden" name="content_blocks" value="[]" data-blocks-input>
+                                    </div>
+                                    <label class="is-wide">Link sumber atau video<input name="resource_url" type="url" placeholder="https://..."></label>
+                                    <label class="curriculum-check"><input name="is_preview" type="checkbox"><span>Izinkan sebagai materi pengenalan</span></label>
+                                    <button type="submit">Tambahkan materi <i class="fa-solid fa-arrow-right"></i></button>
+                                </form>
+                                {% else %}<p class="curriculum-form-card__notice">Buat modul pertama agar Anda dapat menambahkan materi.</p>{% endif %}
+                            </details>
+                        </div>
+
+                        <section class="module-list" aria-labelledby="modules-title">
+                            <header><div><p class="admin-label">Course outline</p><h2 id="modules-title">Daftar modul</h2></div><span>{{ total_lessons }} materi di {{ modules|length }} modul</span></header>
+                            {% for module in modules %}
+                            <article class="module-admin-card">
+                                <header>
+                                    <span class="module-admin-card__order">{{ module.get('order') or loop.index }}</span>
+                                    <div>
+                                        <h3>{{ module.get('title', 'Modul tanpa judul') }}</h3>
+                                        <p>{{ module.get('description', 'Belum ada deskripsi modul.') }}</p>
+                                        <details class="module-inline-edit">
+                                            <summary><i class="fa-solid fa-pen-to-square"></i> Edit modul <i class="fa-solid fa-chevron-down"></i></summary>
+                                            <form action="{{ url_for('edit_module', module_id=module['_id']) }}" method="post">
+                                                <label>Judul modul *<input name="title" value="{{ module.get('title', '') }}" required></label>
+                                                <label>Urutan<input name="order" type="number" min="1" value="{{ module.get('order') or loop.index }}"></label>
+                                                <label>Deskripsi<textarea name="description">{{ module.get('description', '') }}</textarea></label>
+                                                <button type="submit"><i class="fa-solid fa-floppy-disk"></i> Simpan modul</button>
+                                            </form>
+                                        </details>
+                                    </div>
+                                    <span class="module-admin-card__count">{{ module.get('lessons', [])|length }} materi</span>
+                                    <form action="{{ url_for('delete_module', module_id=module['_id']) }}" method="post"><button type="submit" class="module-delete" data-confirm-delete="modul ini beserta semua materinya"><i class="fa-regular fa-trash-can"></i><span>Hapus</span></button></form>
+                                </header>
+                                <div class="module-lesson-list">
+                                    {% for lesson in module.get('lessons', []) %}
+                                    <article>
+                                        <span class="module-lesson__marker"><i class="fa-regular fa-file-lines"></i></span>
+                                        <div>
+                                            <b>{{ lesson.get('title', 'Materi tanpa judul') }}</b>
+                                            {% if lesson.get('content') %}<p>{{ lesson.get('content') }}</p>{% elif lesson.get('blocks') %}<p>{{ lesson.get('blocks', [])|length }} section visual &amp; interaktif tersedia.</p>{% else %}<p>Belum ada catatan tambahan.</p>{% endif %}
+                                            {% if lesson.get('resource_url') %}<a href="{{ lesson.get('resource_url') }}" target="_blank" rel="noreferrer"><i class="fa-solid fa-link"></i> Buka sumber materi</a>{% endif %}
+                                            <details class="lesson-inline-edit">
+                                                <summary><i class="fa-solid fa-pen-to-square"></i> Edit materi <i class="fa-solid fa-chevron-down"></i></summary>
+                                                <form action="{{ url_for('edit_lesson', lesson_id=lesson['_id']) }}" method="post">
+                                                    <label>Judul materi *<input name="title" value="{{ lesson.get('title', '') }}" required></label>
+                                                    <label>Modul<select name="module_id">{% for target_module in modules %}<option value="{{ target_module['_id'] }}" {% if target_module['_id'] == lesson.get('module_id') %}selected{% endif %}>{{ target_module.get('order') or loop.index }}. {{ target_module.get('title', 'Modul') }}</option>{% endfor %}</select></label>
+                                                    <label>Urutan<input name="order" type="number" min="1" value="{{ lesson.get('order') or loop.index }}"></label>
+                                                    <label>Catatan<textarea name="content">{{ lesson.get('content', '') }}</textarea></label>
+                                                    <div class="lesson-block-builder" data-block-builder>
+                                                        <div class="lesson-block-builder__head"><div><b>Section materi</b><small>Atur headline, gambar, video, hingga contoh kode.</small></div><span>Opsional</span></div>
+                                                        <div class="lesson-block-list" data-block-list></div>
+                                                        <div class="lesson-block-actions" aria-label="Tambah section materi">
+                                                            <button type="button" data-add-block="heading"><i class="fa-solid fa-heading"></i> Headline</button>
+                                                            <button type="button" data-add-block="subheading"><i class="fa-solid fa-text-height"></i> Subjudul</button>
+                                                            <button type="button" data-add-block="text"><i class="fa-solid fa-align-left"></i> Isi</button>
+                                                            <button type="button" data-add-block="image"><i class="fa-regular fa-image"></i> Gambar</button>
+                                                            <button type="button" data-add-block="video"><i class="fa-solid fa-circle-play"></i> Video</button>
+                                                            <button type="button" data-add-block="code"><i class="fa-solid fa-code"></i> Kode</button>
+                                                        </div>
+                                                        <input type="hidden" name="content_blocks" value="{{ lesson.get('blocks', []) | tojson | forceescape }}" data-blocks-input>
+                                                    </div>
+                                                    <label>Link sumber<input name="resource_url" type="url" value="{{ lesson.get('resource_url', '') }}" placeholder="https://..."></label>
+                                                    <label class="lesson-inline-edit__check"><input name="is_preview" type="checkbox" {% if lesson.get('is_preview') %}checked{% endif %}><span>Materi pengenalan</span></label>
+                                                    <button type="submit"><i class="fa-solid fa-floppy-disk"></i> Simpan materi</button>
+                                                </form>
+                                            </details>
+                                        </div>
+                                        {% if lesson.get('is_preview') %}<span class="lesson-preview">Pengenalan</span>{% endif %}
+                                        <form action="{{ url_for('delete_lesson', lesson_id=lesson['_id']) }}" method="post"><button type="submit" class="lesson-delete" data-confirm-delete="materi ini" aria-label="Hapus materi"><i class="fa-regular fa-trash-can"></i></button></form>
+                                    </article>
+                                    {% else %}<p class="module-lesson-list__empty">Belum ada materi. Gunakan form “Tambah materi” di atas.</p>{% endfor %}
+                                </div>
+                            </article>
+                            {% else %}
+                            <div class="module-list__empty"><i class="fa-solid fa-folder-tree"></i><h3>Mulai susun kelas ini.</h3><p>Buat modul pertama, kemudian isi dengan materi, catatan, dan sumber belajar.</p></div>
+                            {% endfor %}
+                        </section>
+                        {% else %}
+                        <section class="curriculum-no-class"><i class="fa-solid fa-layer-group"></i><h2>Belum ada kelas untuk disusun.</h2><p>Tambahkan kelas terlebih dahulu ke katalog, lalu kembali untuk membuat modul dan materi pembelajarannya.</p><a class="button button--primary" href="/materi?manage=1">Tambah kelas <i class="fa-solid fa-arrow-right"></i></a></section>
+                        {% endif %}
+                    </div>
+                </div>
+            </div>
+        </section>
+    </main>
+
+    {% include 'components/footer.html' %}
+    <script src="{{ url_for('static', filename='js/components/site-shell.js') }}"></script>
+    <script src="{{ url_for('static', filename='js/pages/curriculum.js') }}"></script>
+</body>
+</html>

@@ -1,0 +1,75 @@
+<!doctype html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="description" content="Hubungi tim Cafe Coding untuk pertanyaan, bantuan, atau masukan.">
+    <title>Hubungi Kami &mdash; Cafe Coding</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=DM+Mono:wght@400;500&family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css">
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/tokens.css') }}">
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/base.css') }}">
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/components.css') }}">
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/pages/contact.css') }}">
+</head>
+<body class="contact-page">
+    {% set active_page = 'contact' %}
+    {% include 'components/header.html' %}
+
+    <main>
+        <section class="contact-hero" aria-labelledby="contact-title">
+            <div class="contact-hero__grid" aria-hidden="true"></div>
+            <div class="page-shell contact-hero__layout">
+                <div>
+                    <p class="eyebrow eyebrow--blue"><span></span> Cafe Coding support</p>
+                    <h1 id="contact-title">Mari mulai<br><em>percakapan.</em></h1>
+                    <p>Punya pertanyaan tentang kelas, transaksi, atau pengalaman belajar? Kirim pesan Anda dan tim kami akan membacanya.</p>
+                    <div class="contact-hero__signals"><span><i class="fa-solid fa-circle-check"></i> Pertanyaan kelas</span><span><i class="fa-solid fa-circle-check"></i> Bantuan transaksi</span><span><i class="fa-solid fa-circle-check"></i> Masukan produk</span></div>
+                </div>
+                <aside class="contact-hero__terminal" aria-hidden="true">
+                    <div><span></span><span></span><span></span><b>SUPPORT_CHANNEL</b></div>
+                    <pre>&gt; new_message&#10;  status: ready&#10;  response: pending&#10;  channel: web</pre>
+                    <p><i></i> Tim Cafe Coding siap menerima pesan.</p>
+                </aside>
+            </div>
+        </section>
+
+        <section class="contact-main section">
+            <div class="page-shell contact-main__layout">
+                <aside class="contact-context">
+                    <p class="eyebrow"><span></span> Before you send</p>
+                    <h2>Semakin jelas konteksnya,<br><em>semakin mudah kami membantu.</em></h2>
+                    <p>Sertakan nama kelas atau kendala yang sedang terjadi bila pesan Anda berkaitan dengan pembelajaran maupun transaksi.</p>
+                    <div class="contact-context__cards" role="group" aria-label="Pilih topik pesan">
+                        <button type="button" data-contact-topic="Kelas & materi" data-contact-prompt="Saya membutuhkan bantuan terkait kelas atau materi: "><span><i class="fa-solid fa-layer-group"></i></span><div><b>Kelas &amp; materi</b><p>Tanya alur belajar, akses kelas, atau referensi materi.</p></div><i class="fa-solid fa-arrow-right"></i></button>
+                        <button type="button" data-contact-topic="Pembelian & transaksi" data-contact-prompt="Saya membutuhkan bantuan terkait transaksi atau akses kelas: "><span><i class="fa-solid fa-receipt"></i></span><div><b>Pembelian</b><p>Butuh bantuan terkait status transaksi atau akses kelas.</p></div><i class="fa-solid fa-arrow-right"></i></button>
+                        <button type="button" data-contact-topic="Masukan produk" data-contact-prompt="Saya ingin membagikan masukan untuk Cafe Coding: "><span><i class="fa-regular fa-lightbulb"></i></span><div><b>Masukan</b><p>Bagikan ide yang dapat membuat Cafe Coding lebih baik.</p></div><i class="fa-solid fa-arrow-right"></i></button>
+                    </div>
+                </aside>
+
+                <section class="contact-form-card" aria-labelledby="form-title">
+                    <div class="contact-form-card__head">
+                        <span><i class="fa-regular fa-paper-plane"></i></span>
+                        <div><p class="eyebrow eyebrow--blue"><span></span> Send a message</p><h2 id="form-title">Hubungi kami</h2><p>Kolom bertanda * wajib diisi.</p></div>
+                    </div>
+                    <form data-contact-form action="{{ url_for('hubungi') }}" method="post" novalidate>
+                        <input type="hidden" name="topic" value="" data-contact-topic-input>
+                        <div class="contact-form__progress"><span><i class="fa-solid fa-circle-check"></i> <b data-contact-progress-label>0 dari 3</b> bagian siap dikirim</span><span class="contact-form__progress-bar"><i data-contact-progress-bar></i></span></div>
+                        <label>Nama lengkap *<input name="nama_lengkap" type="text" value="{{ user_info.get('name', '') if user_info else '' }}" autocomplete="name" required placeholder="Nama Anda"></label>
+                        <label>Email *<input name="email" type="email" autocomplete="email" required placeholder="nama@email.com"></label>
+                        <label class="contact-form__wide contact-message-field">Pesan *<textarea name="message" required maxlength="1200" placeholder="Ceritakan kebutuhan atau pertanyaan Anda." data-contact-message></textarea><small><span data-contact-count>0</span>/1200 karakter</small></label>
+                        <div class="contact-form__footer"><p><i class="fa-solid fa-shield-halved"></i> Draft tersimpan di perangkat ini sampai pesan berhasil dikirim.</p><button class="button button--primary" type="submit" data-contact-submit><span>Kirim pesan</span> <i class="fa-solid fa-arrow-right"></i></button></div>
+                        <p class="contact-form__status" role="status" aria-live="polite" hidden data-contact-status></p>
+                    </form>
+                </section>
+            </div>
+        </section>
+    </main>
+
+    {% include 'components/footer.html' %}
+    <script src="{{ url_for('static', filename='js/components/site-shell.js') }}"></script>
+    <script src="{{ url_for('static', filename='js/pages/contact.js') }}"></script>
+</body>
+</html>

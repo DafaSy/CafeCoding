@@ -1,0 +1,102 @@
+<!doctype html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="description" content="{{ lesson.get('title', 'Materi Cafe Coding') }} — {{ course.get('nama_kelas', 'Cafe Coding') }}.">
+    <title>{{ lesson.get('title', 'Materi') }} &mdash; Cafe Coding</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=DM+Mono:wght@400;500&family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css">
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/tokens.css') }}">
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/base.css') }}">
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/components.css') }}">
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/pages/course-content.css') }}">
+</head>
+<body class="course-content-page lesson-reader-page">
+    {% set active_page = 'materi' %}
+    {% include 'components/header.html' %}
+
+    <main>
+        <section class="lesson-reader-hero" aria-labelledby="lesson-title">
+            <div class="lesson-reader-hero__media" aria-hidden="true">
+                {% if course.get('cover_image_url') %}<img src="{{ course.get('cover_image_url') }}" alt="">
+                {% elif course.get('gambar_kelas') %}<img src="{{ url_for('static', filename='images/' + course.get('gambar_kelas')) }}" alt="">
+                {% endif %}
+            </div>
+            <div class="lesson-reader-hero__shade" aria-hidden="true"></div>
+            <div class="page-shell lesson-reader-hero__content">
+                <a class="lesson-reader-back" href="{{ url_for('course_content', materi_id=course['_id']) }}"><i class="fa-solid fa-arrow-left"></i> Kembali ke daftar modul</a>
+                <div class="lesson-reader-hero__meta"><span>{{ course.get('category', 'Cafe Coding class') }}</span><span>{{ module.get('title', 'Modul') }}</span><span>Materi {{ '%02d'|format(lesson_number) }} / {{ '%02d'|format(total_lessons) }}</span></div>
+                <h1 id="lesson-title">{{ lesson.get('title', 'Materi tanpa judul') }}</h1>
+                {% if lesson.get('content') %}<p>{{ lesson.get('content')|truncate(220, true, '…') }}</p>{% else %}<p>Pelajari materi ini secara terarah melalui section, ilustrasi, dan contoh interaktif.</p>{% endif %}
+                <div class="lesson-reader-hero__tags">{% for tag in course.get('tags', [])[:4] %}<span>{{ tag }}</span>{% endfor %}</div>
+            </div>
+        </section>
+
+        <section class="lesson-reader-workspace section">
+            <div class="page-shell lesson-reader-layout">
+                <article class="lesson-reader-article">
+                    <header class="lesson-reader-article__head">
+                        <p class="eyebrow"><span></span> Artikel pembelajaran</p>
+                        <h2>{{ module.get('title', 'Materi pembelajaran') }}</h2>
+                        {% if module.get('description') %}<p>{{ module.get('description') }}</p>{% endif %}
+                    </header>
+
+                    <div class="lesson-reader-body">
+                        {% if lesson.get('content') %}<p class="lesson-reader-body__lead">{{ lesson.get('content') }}</p>{% endif %}
+                        {% if lesson.get('blocks') %}
+                        {% for block in lesson.get('blocks', []) %}
+                            {% if block.get('type') == 'heading' %}
+                            <h3>{{ block.get('content', '') }}</h3>
+                            {% elif block.get('type') == 'subheading' %}
+                            <h4>{{ block.get('content', '') }}</h4>
+                            {% elif block.get('type') == 'text' %}
+                            <p class="lesson-reader-body__text">{{ block.get('content', '') }}</p>
+                            {% elif block.get('type') == 'image' %}
+                            <figure class="lesson-reader-body__image"><img src="{{ block.get('url', '') }}" alt="{{ block.get('caption', 'Ilustrasi materi') }}" loading="lazy">{% if block.get('caption') %}<figcaption>{{ block.get('caption') }}</figcaption>{% endif %}</figure>
+                            {% elif block.get('type') == 'video' %}
+                            <figure class="lesson-reader-body__video">
+                                {% if block.get('media_type') in ['youtube', 'embed'] and block.get('embed_url') %}<iframe src="{{ block.get('embed_url') }}" title="{{ block.get('caption', 'Video materi') }}" loading="lazy" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share" allowfullscreen></iframe>
+                                {% elif block.get('media_type') == 'video' %}<video controls preload="metadata"><source src="{{ block.get('url', '') }}"></video>
+                                {% else %}<a href="{{ block.get('url', '') }}" target="_blank" rel="noreferrer"><i class="fa-solid fa-arrow-up-right-from-square"></i> Buka video materi</a>{% endif %}
+                                {% if block.get('caption') %}<figcaption>{{ block.get('caption') }}</figcaption>{% endif %}
+                            </figure>
+                            {% elif block.get('type') == 'code' %}
+                            <section class="code-playground lesson-reader-code" data-code-playground data-language="{{ block.get('language', 'other') }}">
+                                <header><span><i class="fa-solid fa-code"></i> {{ block.get('title') or 'Contoh kode' }}</span><button type="button" data-copy-code><i class="fa-regular fa-copy"></i> Salin</button></header>
+                                <pre><code data-code-source>{{ block.get('code', '') }}</code></pre>
+                                {% if block.get('language') in ['html', 'css', 'javascript'] %}
+                                <details class="code-playground__editor"><summary><i class="fa-solid fa-play"></i> Coba di browser</summary><div><textarea data-code-editor spellcheck="false">{{ block.get('code', '') }}</textarea><button type="button" data-run-code><i class="fa-solid fa-play"></i> Jalankan</button></div><iframe data-code-frame title="Preview kode {{ block.get('title') or 'materi' }}" sandbox="allow-scripts"></iframe></details>
+                                {% endif %}
+                            </section>
+                            {% endif %}
+                        {% endfor %}
+                        {% elif not lesson.get('content') %}
+                        <div class="lesson-reader-body__empty"><i class="fa-regular fa-pen-to-square"></i><h3>Materi sedang dirapikan.</h3><p>Admin belum menambahkan section visual untuk materi ini. Catatan pengantar di atas tetap dapat digunakan sebagai panduan belajar.</p></div>
+                        {% endif %}
+                    </div>
+
+                    {% if lesson.get('resource_url') %}<a class="lesson-reader-source" href="{{ lesson.get('resource_url') }}" target="_blank" rel="noreferrer"><i class="fa-solid fa-link"></i><span><b>Sumber tambahan</b><small>Buka referensi yang direkomendasikan pengajar.</small></span><i class="fa-solid fa-arrow-up-right-from-square"></i></a>{% endif %}
+
+                    <nav class="lesson-reader-pagination" aria-label="Navigasi materi">
+                        {% if previous_lesson %}<a href="{{ url_for('lesson_reader', materi_id=course['_id'], lesson_id=previous_lesson['_id']) }}"><i class="fa-solid fa-arrow-left"></i><span><small>Sebelumnya</small><b>{{ previous_lesson.get('title') }}</b></span></a>{% else %}<span></span>{% endif %}
+                        {% if next_lesson %}<a class="is-next" href="{{ url_for('lesson_reader', materi_id=course['_id'], lesson_id=next_lesson['_id']) }}"><span><small>Berikutnya</small><b>{{ next_lesson.get('title') }}</b></span><i class="fa-solid fa-arrow-right"></i></a>{% endif %}
+                    </nav>
+                </article>
+
+                <aside class="lesson-reader-aside">
+                    <div class="lesson-reader-course-card"><span><i class="fa-solid fa-graduation-cap"></i></span><p>Kelas aktif</p><b>{{ course.get('nama_kelas', 'Kelas Cafe Coding') }}</b><small>{{ completed_lessons }} materi telah selesai</small></div>
+                    <label class="lesson-reader-completion {% if lesson.get('is_completed') %}is-completed{% endif %}" data-reader-completion><input type="checkbox" data-lesson-complete data-progress-url="{{ url_for('update_lesson_progress', materi_id=course['_id'], lesson_id=lesson['_id']) }}" {% if lesson.get('is_completed') %}checked{% endif %}><span><i class="fa-solid fa-check"></i></span><div><b data-reader-completion-label>{% if lesson.get('is_completed') %}Materi selesai{% else %}Tandai sudah dipelajari{% endif %}</b><small>Progres tersimpan otomatis.</small></div></label>
+                    <a class="lesson-reader-forum" href="/forum/{{ user_info.username }}"><i class="fa-regular fa-comments"></i><span><b>Diskusikan materi</b><small>Tanya mentor dan teman belajar.</small></span><i class="fa-solid fa-arrow-right"></i></a>
+                </aside>
+            </div>
+        </section>
+    </main>
+
+    {% include 'components/footer.html' %}
+    <script src="{{ url_for('static', filename='js/components/site-shell.js') }}"></script>
+    <script src="{{ url_for('static', filename='js/pages/course-content.js') }}"></script>
+</body>
+</html>

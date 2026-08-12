@@ -1,0 +1,82 @@
+<!doctype html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="description" content="Dashboard pembelajaran dan pembelian kelas Cafe Coding.">
+    <title>Pembelianku &mdash; Cafe Coding</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=DM+Mono:wght@400;500&family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css">
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/tokens.css') }}">
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/base.css') }}">
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/components.css') }}">
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/pages/dashboard.css') }}">
+</head>
+<body class="dashboard-page">
+    {% set active_page = 'dashboard' %}
+    {% include 'components/header.html' %}
+
+    <main>
+        <section class="dashboard-hero" aria-labelledby="dashboard-title">
+            <div class="dashboard-hero__grid" aria-hidden="true"></div>
+            <div class="page-shell dashboard-hero__layout">
+                <div class="dashboard-hero__copy"><p class="eyebrow eyebrow--blue"><span></span> Learning dashboard</p><h1 id="dashboard-title">Halo, {{ user_info.username }}.<br><em>Perjalananmu ada di sini.</em></h1><p>Lihat kelas yang sudah siap Anda akses, pantau pembelian, dan tentukan langkah belajar berikutnya dari satu ruang.</p><div class="dashboard-hero__actions"><a class="button button--light" href="/materi">Jelajahi kelas <i class="fa-solid fa-arrow-right"></i></a><a class="button button--glass" href="/profil/{{ user_info.username }}">Pengaturan profil</a></div></div>
+                <aside class="dashboard-identity"><div class="dashboard-identity__top"><span>LEARNER_ID</span><b><i></i> ACTIVE</b></div><div class="dashboard-identity__profile"><img src="{{ url_for('static', filename=user_info.get('profile_pic_real') or 'profile_pics/profile_placeholder.png') }}" alt="Foto profil {{ user_info.username }}"><div><h2>{{ user_info.get('name', user_info.username) }}</h2><p>@{{ user_info.username }}</p></div></div><div class="dashboard-identity__line"></div><div class="dashboard-identity__detail"><span>Ruang belajar</span><b>Cafe Coding</b></div><div class="dashboard-identity__detail"><span>Fokus saat ini</span><b>{% if ready_courses %}Lanjutkan kelas{% else %}Pilih kelas pertama{% endif %}</b></div></aside>
+            </div>
+        </section>
+
+        <section class="dashboard-main section">
+            <div class="page-shell">
+                <div class="dashboard-stat-grid" aria-label="Ringkasan pembelajaran">
+                    <article><span class="dashboard-stat__icon"><i class="fa-solid fa-graduation-cap"></i></span><div><b>{{ ready_courses|length }}</b><p>Kelas siap dipelajari</p></div><i class="fa-solid fa-arrow-trend-up"></i></article>
+                    <article><span class="dashboard-stat__icon dashboard-stat__icon--violet"><i class="fa-solid fa-receipt"></i></span><div><b>{{ total_purchase_count }}</b><p>Pembelian tercatat</p></div><i class="fa-solid fa-list-check"></i></article>
+                    <article><span class="dashboard-stat__icon dashboard-stat__icon--amber"><i class="fa-regular fa-clock"></i></span><div><b>{{ pending_count }}</b><p>Menunggu verifikasi</p></div><i class="fa-solid fa-shield-halved"></i></article>
+                    <article><span class="dashboard-stat__icon dashboard-stat__icon--green"><i class="fa-solid fa-compass"></i></span><div><b>{% if ready_courses %}Mulai{% else %}Jelajah{% endif %}</b><p>Langkah berikutnya</p></div><i class="fa-solid fa-arrow-right"></i></article>
+                </div>
+
+                <div class="dashboard-layout">
+                    <div class="dashboard-content">
+                        <section class="continue-card" aria-labelledby="continue-title">
+                            {% if ready_courses %}
+                            {% set current = ready_courses[0] %}
+                            <div class="continue-card__cover">{% if current.course.get('cover_image_url') %}<img src="{{ current.course.get('cover_image_url') }}" alt="Cover kelas {{ current.class_name }}">{% elif current.course.get('gambar_kelas') %}<img src="{{ url_for('static', filename='images/' + current.course.get('gambar_kelas')) }}" alt="Cover kelas {{ current.class_name }}">{% else %}<i class="fa-solid fa-code"></i>{% endif %}</div>
+                            <div class="continue-card__copy"><p class="eyebrow eyebrow--blue"><span></span> Continue learning</p><span class="continue-card__category">{{ current.category }}</span><h2 id="continue-title">{{ current.class_name }}</h2><p>{{ current.course.get('deskripsi_kelas', 'Kelas Anda sudah siap untuk dipelajari.') }}</p><div class="continue-card__tags">{% for tag in current.course.get('tags', []) %}{% if loop.index <= 3 %}<span>{{ tag }}</span>{% endif %}{% endfor %}</div><a class="button button--primary" href="{{ url_for('course_content', materi_id=current.course['_id']) }}">Lanjut belajar <i class="fa-solid fa-arrow-right"></i></a></div>
+                            {% else %}
+                            <div class="continue-card__empty"><span><i class="fa-solid fa-compass"></i></span><div><p class="eyebrow eyebrow--blue"><span></span> Your learning space</p><h2 id="continue-title">Mulai dari satu<br><em>topik yang membuat Anda penasaran.</em></h2><p>Belum ada kelas yang siap diakses. Jelajahi katalog, pilih satu arah, dan mari ubah rasa ingin tahu menjadi karya.</p><a class="button button--primary" href="/materi">Lihat katalog kelas <i class="fa-solid fa-arrow-right"></i></a></div></div>
+                            {% endif %}
+                        </section>
+
+                        <section class="my-courses" aria-labelledby="courses-title"><header class="dashboard-section-heading"><div><p class="eyebrow"><span></span> My learning library</p><h2 id="courses-title">Kelas saya</h2></div><a href="/materi">Cari kelas lain <i class="fa-solid fa-arrow-right"></i></a></header>
+                            <div class="my-courses__grid">
+                                {% for purchase in ready_courses %}
+                                <article class="owned-course-card"><div class="owned-course-card__cover">{% if purchase.course.get('cover_image_url') %}<img src="{{ purchase.course.get('cover_image_url') }}" alt="Cover kelas {{ purchase.class_name }}">{% elif purchase.course.get('gambar_kelas') %}<img src="{{ url_for('static', filename='images/' + purchase.course.get('gambar_kelas')) }}" alt="Cover kelas {{ purchase.class_name }}">{% else %}<i class="fa-solid fa-code"></i>{% endif %}<span><i class="fa-solid fa-circle-check"></i> Siap dipelajari</span></div><div class="owned-course-card__body"><p>{{ purchase.category }}</p><h3>{{ purchase.class_name }}</h3><span><i class="fa-regular fa-calendar"></i> Ditambahkan {{ purchase.transaction_date_display }}</span><a href="{{ url_for('course_content', materi_id=purchase.course['_id']) }}">Buka materi <i class="fa-solid fa-arrow-right"></i></a></div></article>
+                                {% else %}
+                                <div class="my-courses__empty"><i class="fa-solid fa-book-open-reader"></i><h3>Library Anda masih kosong.</h3><p>Kelas yang sudah diverifikasi akan muncul di sini dan siap untuk Anda pelajari.</p><a href="/materi">Temukan kelas pertama <i class="fa-solid fa-arrow-right"></i></a></div>
+                                {% endfor %}
+                            </div>
+                        </section>
+
+                        {% if recommended_courses %}
+                        <section class="recommendations" aria-labelledby="recommendations-title"><header class="dashboard-section-heading"><div><p class="eyebrow"><span></span> Keep exploring</p><h2 id="recommendations-title">Mungkin Anda suka</h2></div><a href="/materi">Lihat semua kelas <i class="fa-solid fa-arrow-right"></i></a></header><div class="recommendations__grid">{% for course in recommended_courses %}<a class="recommendation-card" href="{{ url_for('transaksi', materi_id=course['_id']) }}">{% if course.get('cover_image_url') %}<img src="{{ course.get('cover_image_url') }}" alt="Cover kelas {{ course.get('nama_kelas') }}">{% elif course.get('gambar_kelas') %}<img src="{{ url_for('static', filename='images/' + course.get('gambar_kelas')) }}" alt="Cover kelas {{ course.get('nama_kelas') }}">{% else %}<span><i class="fa-solid fa-code"></i></span>{% endif %}<div><p>{{ course.get('category', 'Kelas') }}</p><h3>{{ course.get('nama_kelas', 'Kelas Cafe Coding') }}</h3><b>Jelajahi <i class="fa-solid fa-arrow-right"></i></b></div></a>{% endfor %}</div></section>
+                        {% endif %}
+                    </div>
+
+                    <aside class="dashboard-sidebar">
+                        <section class="purchase-history" aria-labelledby="history-title"><header><div><p class="forum-sidebar__label">Purchase history</p><h2 id="history-title">Status pembelian</h2></div><span>{{ total_purchase_count }} total</span></header><div class="purchase-filters"><button class="is-active" type="button" data-purchase-filter="all">Semua</button><button type="button" data-purchase-filter="ready">Siap</button><button type="button" data-purchase-filter="pending">Menunggu</button></div><div class="purchase-history__list" data-purchase-list>{% for purchase in purchases %}<article class="purchase-row" data-purchase-row data-state="{{ 'ready' if purchase.is_approved else 'pending' }}"><span class="purchase-row__icon {% if purchase.is_approved %}is-ready{% else %}is-pending{% endif %}"><i class="{% if purchase.is_approved %}fa-solid fa-check{% else %}fa-regular fa-clock{% endif %}"></i></span><div><b>{{ purchase.class_name }}</b><span>{{ purchase.transaction_date_display }} &middot; Rp{{ purchase.price_display }}</span></div><small class="{% if purchase.is_approved %}is-ready{% else %}is-pending{% endif %}">{{ purchase.status_label }}</small></article>{% else %}<div class="purchase-history__empty"><i class="fa-regular fa-folder-open"></i><p>Belum ada pembelian tercatat.</p><a href="/materi">Jelajahi kelas</a></div>{% endfor %}</div><p class="purchase-history__no-result" hidden data-no-purchase>Belum ada pembelian pada status ini.</p></section>
+
+                        <section class="dashboard-actions"><p class="forum-sidebar__label">Quick actions</p><a href="/materi"><i class="fa-solid fa-layer-group"></i><span><b>Jelajahi katalog</b><small>Temukan topik berikutnya</small></span><i class="fa-solid fa-arrow-right"></i></a><a href="/mentor"><i class="fa-solid fa-user-astronaut"></i><span><b>Tanya mentor</b><small>Dapatkan sudut pandang baru</small></span><i class="fa-solid fa-arrow-right"></i></a><a href="/forum/{{ user_info.username }}"><i class="fa-regular fa-comments"></i><span><b>Masuk forum</b><small>Diskusikan perjalanan Anda</small></span><i class="fa-solid fa-arrow-right"></i></a></section>
+
+                        <section class="dashboard-note"><i class="fa-solid fa-circle-info"></i><div><b>Butuh bantuan pembelian?</b><p>Status “menunggu verifikasi” akan berubah saat transaksi disetujui oleh admin.</p><a href="/hubungi_kami">Hubungi kami <i class="fa-solid fa-arrow-right"></i></a></div></section>
+                    </aside>
+                </div>
+            </div>
+        </section>
+    </main>
+
+    {% include 'components/footer.html' %}
+    <script src="{{ url_for('static', filename='js/components/site-shell.js') }}"></script>
+    <script src="{{ url_for('static', filename='js/pages/dashboard.js') }}"></script>
+</body>
+</html>

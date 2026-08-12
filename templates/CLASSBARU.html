@@ -1,0 +1,125 @@
+<!doctype html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="description" content="Katalog kelas Cafe Coding untuk belajar teknologi melalui materi, latihan, dan proyek nyata.">
+    <title>Kelas &mdash; Cafe Coding</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=DM+Mono:wght@400;500&family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css">
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/tokens.css') }}">
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/base.css') }}">
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/components.css') }}">
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/pages/classes.css') }}">
+</head>
+<body class="classes-page">
+    {% set active_page = 'materi' %}
+    {% include 'components/header.html' %}
+
+    <main>
+        <section class="classes-hero" aria-labelledby="classes-title">
+            <div class="classes-hero__grid" aria-hidden="true"></div>
+            <div class="classes-hero__orb classes-hero__orb--one" aria-hidden="true"></div>
+            <div class="classes-hero__orb classes-hero__orb--two" aria-hidden="true"></div>
+            <div class="page-shell classes-hero__content">
+                <p class="eyebrow eyebrow--blue"><span></span> Cafe Coding curriculum</p>
+                <h1>Temukan kelas.<br><em>Bangun kemampuan.</em></h1>
+                <p>Jalur belajar yang dirancang untuk membawa rasa ingin tahu Anda dari konsep pertama menuju karya yang bisa ditunjukkan.</p>
+                <div class="classes-hero__meta" aria-label="Informasi katalog"><span><i class="fa-solid fa-layer-group"></i> {{ classes|length }} kelas tersedia</span>{% if user_info.role != 'admin' and owned_courses %}<span class="classes-hero__meta--active"><i class="fa-solid fa-circle-check"></i> {{ owned_courses|length }} kelas Anda aktif</span>{% endif %}<span><i class="fa-solid fa-code"></i> Materi berbasis praktik</span><span><i class="fa-solid fa-arrow-trend-up"></i> Belajar sesuai ritme</span></div>
+            </div>
+            <div class="classes-hero__console" aria-hidden="true"><span>LEARNING_SYSTEM</span><b><i></i> CATALOG_READY</b><pre>const nextStep = {
+  explore: true,
+  build: 'one project'
+};</pre></div>
+        </section>
+
+        <section class="classes-catalog section" aria-labelledby="catalog-title">
+            <div class="page-shell">
+                <header class="classes-catalog__heading">
+                    <div><p class="eyebrow"><span></span> Explore the catalog</p><h2 id="catalog-title">Pilih satu arah.<br><em>Mulai dengan nyata.</em></h2></div>
+                    <p>Kelas-kelas ini adalah ruang awal untuk memahami, berlatih, dan mengubah pengetahuan menjadi kemampuan yang bertahan lama.</p>
+                </header>
+
+                {% with messages = get_flashed_messages(with_categories=true) %}
+                {% if messages %}
+                <div class="classes-flash" role="status">{% for category, message in messages %}<p class="classes-flash--{{ category }}">{{ message }}</p>{% endfor %}</div>
+                {% endif %}
+                {% endwith %}
+
+                {% if user_info.role != 'admin' and owned_courses %}
+                <section class="classes-owned" aria-labelledby="owned-classes-title">
+                    <header class="classes-owned__header"><div><p class="eyebrow"><span></span> Ruang belajar Anda</p><h3 id="owned-classes-title">Lanjutkan kelas<br><em>yang sudah dimiliki.</em></h3></div><p>Anda telah terdaftar. Buka kelas kapan saja untuk melanjutkan materi, latihan, dan modul yang tersedia.</p></header>
+                    <div class="classes-owned__grid">
+                        {% for course in owned_courses %}
+                        <article class="owned-course-card">
+                            <div class="owned-course-card__cover">{% if course.get('cover_image_url') %}<img src="{{ course.get('cover_image_url') }}" alt="Cover kelas {{ course.get('nama_kelas', 'Cafe Coding') }}">{% elif course.get('gambar_kelas') %}<img src="{{ url_for('static', filename='images/' + course.get('gambar_kelas')) }}" alt="Cover kelas {{ course.get('nama_kelas', 'Cafe Coding') }}">{% else %}<i class="fa-solid fa-code"></i>{% endif %}<span><i class="fa-solid fa-circle-check"></i> Akses aktif</span></div>
+                            <div class="owned-course-card__body"><div><small>{{ course.get('category', 'Kelas') }}</small><h4>{{ course.get('nama_kelas', 'Kelas Cafe Coding') }}</h4><p>{{ course.get('deskripsi_kelas', 'Kelas praktik untuk mengembangkan kemampuan teknologi Anda.')|truncate(130, True) }}</p></div><footer><span><i class="fa-solid fa-book-open"></i> Materi &amp; latihan</span><a href="{{ url_for('course_content', materi_id=course['_id']) }}">Buka kelas <i class="fa-solid fa-arrow-right"></i></a></footer></div>
+                        </article>
+                        {% endfor %}
+                    </div>
+                </section>
+                {% endif %}
+
+                {% if user_info.role == 'admin' %}
+                <details class="class-manager" {% if show_manager %}open{% endif %}>
+                    <summary><span><i class="fa-solid fa-circle-plus"></i> Kelola katalog kelas</span><small>Tambah kelas baru <i class="fa-solid fa-chevron-down"></i></small></summary>
+                    <div class="class-manager__intro"><div><b>Admin workspace</b><p>Informasi berikut akan menjadi kartu yang terlihat oleh peserta di halaman kelas.</p></div><span>Fields marked * are required</span></div>
+                    <form class="class-form" action="/tambah_kelas" method="post" enctype="multipart/form-data">
+                        <label>Nama kelas *<input name="nama_kelas" type="text" required placeholder="Contoh: Belajar Dasar React"></label>
+                        <label>Kategori *<select name="category" required><option value="" selected disabled>Pilih kategori</option><option value="Front-end">Front-end</option><option value="Back-end">Back-end</option><option value="Fullstack">Fullstack</option><option value="Mobile">Mobile</option><option value="Data">Data</option></select></label>
+                        <label>Harga (Rp) *<input name="harga_kelas" type="number" min="0" step="1000" value="0" required></label>
+                        <label>Gambar cover * (upload)<input name="gambar_kelas" type="file" accept="image/png,image/jpeg,image/webp,image/gif"><small>PNG, JPG, WEBP, atau GIF.</small></label>
+                        <label>atau link gambar cover<input name="cover_image_url" type="url" placeholder="https://..."><small>Isi salah satu: URL gambar publik atau link file Google Drive.</small></label>
+                        <label class="class-form__wide">Deskripsi *<textarea name="deskripsi_kelas" required placeholder="Jelaskan hasil belajar dan siapa yang cocok mengikuti kelas ini."></textarea></label>
+                        <label class="class-form__wide">Tag <input name="tags" type="text" placeholder="Contoh: JavaScript, Pemula, Web development"><small>Pisahkan setiap tag dengan koma.</small></label>
+                        <label class="class-form__wide">Link referensi <input name="referensi_url" type="url" placeholder="https://..."><small>Opsional. Dipakai untuk sumber atau materi pendukung kelas.</small></label>
+                        <details class="class-form__optional class-form__wide"><summary>Tambahkan struktur materi (opsional) <i class="fa-solid fa-chevron-down"></i></summary><div><label>Judul materi 1<input name="judul_kelas1" type="text" placeholder="Pengenalan kelas"></label><label>Judul materi 2<input name="judul_kelas2" type="text" placeholder="Latihan inti"></label><label>Judul materi 3<input name="judul_kelas3" type="text" placeholder="Proyek praktik"></label></div></details>
+                        <button class="button button--primary class-form__submit" type="submit">Publikasikan kelas <i class="fa-solid fa-arrow-right"></i></button>
+                    </form>
+                </details>
+                {% endif %}
+
+                <div class="catalog-toolbar" aria-label="Pencarian dan filter kelas">
+                    <label class="catalog-search"><i class="fa-solid fa-magnifying-glass"></i><input type="search" placeholder="Cari nama, topik, atau tag" autocomplete="off" data-course-search><button type="button" aria-label="Bersihkan pencarian" data-search-clear><i class="fa-solid fa-xmark"></i></button></label>
+                    <div class="catalog-filters" data-course-filters><button class="is-active" type="button" data-course-filter="all">Semua <span>{{ classes|length }}</span></button>{% if user_info.role != 'admin' and owned_courses %}<button type="button" data-course-filter="owned"><i class="fa-solid fa-circle-check"></i> Kelas saya <span>{{ owned_courses|length }}</span></button>{% endif %}{% for category in categories %}<button type="button" data-course-filter="{{ category|lower }}">{{ category }}</button>{% endfor %}</div>
+                </div>
+
+                <div class="course-grid" data-course-grid>
+                    {% for course in classes %}
+                    <article class="course-card{% if course.get('is_owned') %} course-card--owned{% endif %}" data-course-card data-course-owned="{{ 'true' if course.get('is_owned') else 'false' }}" data-category="{{ course.get('category', 'Lainnya')|lower }}" data-course-searchable="{{ course.get('nama_kelas', '') }} {{ course.get('deskripsi_kelas', '') }} {{ course.get('tags', [])|join(' ') }}">
+                        <div class="course-card__cover">
+                            {% if course.get('cover_image_url') %}<img src="{{ course.get('cover_image_url') }}" alt="Cover kelas {{ course.get('nama_kelas', 'Cafe Coding') }}">{% elif course.get('gambar_kelas') %}<img src="{{ url_for('static', filename='images/' + course.get('gambar_kelas')) }}" alt="Cover kelas {{ course.get('nama_kelas', 'Cafe Coding') }}">{% else %}<div class="course-card__cover-fallback"><i class="fa-solid fa-code"></i></div>{% endif %}
+                            <span class="course-card__category">{{ course.get('category', 'Kelas') }}</span>
+                            {% if course.get('harga_display') == '0' %}<span class="course-card__free">Gratis</span>{% endif %}
+                        </div>
+                        <div class="course-card__body">
+                            <div class="course-card__tags">{% for tag in course.get('tags', []) %}{% if loop.index <= 3 %}<span>{{ tag }}</span>{% endif %}{% endfor %}</div>
+                            <h3>{{ course.get('nama_kelas', 'Kelas Cafe Coding') }}</h3>
+                            <p>{{ course.get('deskripsi_kelas', 'Kelas praktik untuk mengembangkan kemampuan teknologi Anda.') }}</p>
+                            <div class="course-card__details"><span><i class="fa-solid fa-book-open"></i> Materi &amp; latihan</span><span><i class="fa-solid fa-laptop-code"></i> Proyek kecil</span></div>
+                            <div class="course-card__footer"><div><small>{% if course.get('is_owned') %}Status akses{% else %}Investasi belajar{% endif %}</small><b>{% if course.get('is_owned') %}Sudah terdaftar{% elif course.get('harga_display') == '0' %}Gratis{% else %}Rp{{ course.get('harga_display') }}{% endif %}</b></div>{% if user_info.role == 'admin' %}<span class="course-card__admin-actions"><a class="course-card__modules" href="{{ url_for('admin_curriculum', class_id=course['_id']) }}"><i class="fa-solid fa-list-check"></i><span>Modul</span></a><a class="course-card__modules" href="{{ url_for('transaksi', materi_id=course['_id']) }}" title="Tinjau pendaftaran kelas"><i class="fa-solid fa-user-check"></i><span>Pendaftaran</span></a><form action="/delete_class" method="post"><input type="hidden" name="id" value="{{ course['_id'] }}"><button class="course-card__delete" type="submit" data-delete-course><i class="fa-regular fa-trash-can"></i><span>Hapus</span></button></form></span>{% elif course.get('is_owned') %}<a class="course-card__action course-card__action--owned" href="{{ url_for('course_content', materi_id=course['_id']) }}"><i class="fa-solid fa-play"></i> Buka kelas</a>{% elif course.get('is_pending') %}<a class="course-card__pending" href="{{ url_for('pembelian') }}"><i class="fa-regular fa-clock"></i> Menunggu verifikasi</a>{% else %}<a class="course-card__action" href="{{ url_for('transaksi', materi_id=course['_id']) }}">Daftar kelas <i class="fa-solid fa-arrow-right"></i></a>{% endif %}</div>
+                            {% if user_info.role == 'admin' %}
+                            <details class="course-edit-panel"><summary><i class="fa-solid fa-pen-to-square"></i> Edit informasi kelas <i class="fa-solid fa-chevron-down"></i></summary><form class="course-edit-form" action="{{ url_for('edit_class', class_id=course['_id']) }}" method="post" enctype="multipart/form-data"><label>Nama kelas *<input name="nama_kelas" value="{{ course.get('nama_kelas', '') }}" required></label><label>Kategori *<select name="category" required>{% for option in ['Front-end', 'Back-end', 'Fullstack', 'Mobile', 'Data'] %}<option value="{{ option }}" {% if course.get('category') == option %}selected{% endif %}>{{ option }}</option>{% endfor %}</select></label><label>Harga (Rp) *<input name="harga_kelas" type="number" min="0" step="1000" value="{{ course.get('harga_kelas', '0') }}" required></label><label>Upload cover baru<input name="gambar_kelas" type="file" accept="image/png,image/jpeg,image/webp,image/gif"></label><label class="course-edit-form__wide">Link cover baru<input name="cover_image_url" type="url" placeholder="https://..." value="{{ course.get('cover_image_url', '') }}"><small>Kosongkan untuk mempertahankan gambar saat ini.</small></label><label class="course-edit-form__wide">Deskripsi *<textarea name="deskripsi_kelas" required>{{ course.get('deskripsi_kelas', '') }}</textarea></label><label class="course-edit-form__wide">Tag<input name="tags" value="{{ course.get('tags', [])|join(', ') }}"><small>Pisahkan dengan koma.</small></label><label class="course-edit-form__wide">Link referensi<input name="referensi_url" type="url" value="{{ course.get('referensi_url', '') }}" placeholder="https://..."></label><label class="course-edit-form__check"><input type="checkbox" name="remove_cover_image"><span>Hapus link cover eksternal dan gunakan gambar file sebelumnya.</span></label><button type="submit"><i class="fa-solid fa-floppy-disk"></i> Simpan perubahan kelas</button></form></details>
+                            {% endif %}
+                            {% if course.get('referensi_url') %}<a class="course-card__source" href="{{ course.get('referensi_url') }}" target="_blank" rel="noreferrer"><i class="fa-solid fa-arrow-up-right-from-square"></i> Lihat referensi pembelajaran</a>{% endif %}
+                        </div>
+                    </article>
+                    {% else %}
+                    <div class="catalog-empty"><i class="fa-solid fa-folder-open"></i><h3>Kelas sedang disiapkan.</h3><p>Silakan kembali lagi untuk melihat katalog pembelajaran Cafe Coding.</p></div>
+                    {% endfor %}
+                </div>
+                <div class="catalog-no-result" hidden data-no-course-result><i class="fa-solid fa-magnifying-glass"></i><h3>Kelas tidak ditemukan.</h3><p>Coba gunakan kata kunci atau kategori lain.</p><button type="button" data-reset-courses>Tampilkan semua kelas</button></div>
+                <p class="classes-catalog__note"><i class="fa-solid fa-circle-info"></i> Kelas JavaScript menggunakan ilustrasi lokal yang sudah tersedia di proyek dan menyertakan tautan referensi Dicoding.</p>
+            </div>
+        </section>
+
+        <section class="classes-path section" aria-labelledby="path-title"><div class="page-shell classes-path__card"><div><p class="eyebrow eyebrow--blue"><span></span> Your next chapter</p><h2 id="path-title">Satu kelas bisa menjadi<br><em>awal dari proyek Anda.</em></h2><p>Pilih topik yang membuat Anda penasaran, lalu beri diri sendiri ruang untuk terus mencoba.</p></div><a class="button button--light" href="/mentor">Diskusi dengan mentor <i class="fa-solid fa-arrow-right"></i></a></div></section>
+    </main>
+
+    {% include 'components/footer.html' %}
+    <script src="{{ url_for('static', filename='js/components/site-shell.js') }}"></script>
+    <script src="{{ url_for('static', filename='js/pages/classes.js') }}"></script>
+</body>
+</html>

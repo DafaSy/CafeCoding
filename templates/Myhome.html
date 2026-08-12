@@ -1,0 +1,193 @@
+<!doctype html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="description" content="Cafe Coding adalah ruang belajar teknologi untuk membangun skill dan karya nyata.">
+    <title>Cafe Coding — Belajar, Berkarya, Bertumbuh</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=DM+Mono:wght@400;500&family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css">
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/tokens.css') }}">
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/base.css') }}">
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/components.css') }}">
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/pages/home.css') }}">
+</head>
+<body>
+    {% include 'components/header.html' %}
+
+    <main>
+        <section class="hero" aria-labelledby="hero-title">
+            <video class="hero__video" autoplay muted loop playsinline aria-hidden="true">
+                <source src="{{ url_for('static', filename='images/preview-147214-e66EX5IdpT-high.mp4') }}" type="video/mp4">
+            </video>
+            <div class="hero__veil" aria-hidden="true"></div>
+            <div class="hero__grid" aria-hidden="true"></div>
+            <div class="hero__orb hero__orb--cyan" aria-hidden="true"></div>
+            <div class="hero__orb hero__orb--purple" aria-hidden="true"></div>
+
+            <div class="hero__content page-shell">
+                <p class="eyebrow eyebrow--light"><span></span> Ruang belajar untuk pembuat masa depan</p>
+                <h1 id="hero-title">Belajar teknologi.<br><em>Bangun karya nyata.</em></h1>
+                <p class="hero__lead">Dari baris kode pertama sampai proyek yang siap ditunjukkan—Cafe Coding menemani proses belajar Anda dengan kelas, mentor, dan komunitas yang saling menguatkan.</p>
+                <div class="hero__actions">
+                    {% if user_info %}
+                    <a class="button button--light" href="/materi">Eksplorasi kelas <i class="fa-solid fa-arrow-right"></i></a>
+                    {% else %}
+                    <a class="button button--light" href="/login">Mulai belajar <i class="fa-solid fa-arrow-right"></i></a>
+                    {% endif %}
+                    <a class="button button--glass" href="#fitur">Lihat cara belajarnya</a>
+                </div>
+                <div class="hero__trust">
+                    <span><i class="fa-solid fa-circle-check"></i> Belajar berbasis praktik</span>
+                    <span><i class="fa-solid fa-circle-check"></i> Materi sesuai industri</span>
+                </div>
+            </div>
+
+            <div class="hero__status" aria-hidden="true">
+                <span></span> Learning system online
+            </div>
+            <a class="hero__scroll" href="#fitur" aria-label="Scroll ke fitur"><span>Scroll to explore</span><i class="fa-solid fa-arrow-down"></i></a>
+        </section>
+
+        <section class="feature-section section" id="fitur" aria-labelledby="feature-title">
+            <div class="page-shell">
+                <header class="section-heading section-heading--center">
+                    <p class="eyebrow"><span></span> Apa yang Anda dapatkan</p>
+                    <h2 id="feature-title">Belajar lebih jelas,<br><em>melangkah lebih jauh.</em></h2>
+                    <p>Setiap bagian dirancang untuk membuat perjalanan belajar terasa terarah, praktis, dan tetap menyenangkan.</p>
+                </header>
+
+                <div class="feature-grid">
+                    <article class="feature-card feature-card--route is-active" role="button" tabindex="0" aria-label="Pilih Jalur Belajar Jelas" data-feature-card="route">
+                        <div class="feature-visual"><span class="visual-line"></span><i class="fa-solid fa-compass"></i></div>
+                        <h3>Jalur Belajar Jelas</h3>
+                        <p>Pilih arah Front-end, Back-end, atau Full-stack dengan materi yang disusun dari fondasi sampai proyek.</p>
+                    </article>
+                    <article class="feature-card feature-card--cadence" role="button" tabindex="0" aria-label="Pilih Belajar Bertahap" data-feature-card="cadence">
+                        <div class="feature-visual"><span class="visual-bars"></span><i class="fa-solid fa-layer-group"></i></div>
+                        <h3>Belajar Bertahap</h3>
+                        <p>Pecah konsep yang rumit menjadi langkah kecil agar progres tetap konsisten, tanpa terasa membebani.</p>
+                    </article>
+                    <article class="feature-card feature-card--mentor" role="button" tabindex="0" aria-label="Pilih Mentor yang Dekat" data-feature-card="mentor">
+                        <div class="feature-visual"><i class="fa-solid fa-bolt"></i></div>
+                        <h3>Mentor yang Dekat</h3>
+                        <p>Dapatkan sudut pandang praktisi dan dukungan ketika Anda menemukan hambatan di perjalanan.</p>
+                    </article>
+                    <article class="feature-card feature-card--project" role="button" tabindex="0" aria-label="Pilih Proyek yang Relevan" data-feature-card="project">
+                        <div class="feature-visual"><span class="visual-window"><b></b><b></b><b></b></span><i class="fa-solid fa-code"></i></div>
+                        <h3>Proyek yang Relevan</h3>
+                        <p>Ubah teori menjadi portofolio melalui latihan dan studi kasus yang dekat dengan kebutuhan industri.</p>
+                    </article>
+                    <article class="feature-card feature-card--progress" role="button" tabindex="0" aria-label="Pilih Progres Terukur" data-feature-card="progress">
+                        <div class="feature-visual"><span class="visual-chart"></span><i class="fa-solid fa-chart-line"></i></div>
+                        <h3>Progres Terukur</h3>
+                        <p>Lihat perkembangan Anda, ulangi materi yang perlu dikuatkan, lalu lanjut dengan lebih percaya diri.</p>
+                    </article>
+                    <article class="feature-card feature-card--community" role="button" tabindex="0" aria-label="Pilih Komunitas Aktif" data-feature-card="community">
+                        <div class="feature-visual"><span class="visual-chat"><b></b><b></b><b></b></span><i class="fa-solid fa-users"></i></div>
+                        <h3>Komunitas Aktif</h3>
+                        <p>Bertanya, berbagi insight, dan membangun jejaring dengan sesama pembelajar teknologi.</p>
+                    </article>
+                </div>
+                <section class="feature-inspector" aria-live="polite" aria-label="Detail fitur pembelajaran" data-feature-inspector>
+                    <span class="feature-inspector__icon" data-feature-icon><i class="fa-solid fa-compass"></i></span>
+                    <div><p class="eyebrow"><span></span> Cara kerja Cafe Coding</p><h3 data-feature-title>Jalur belajar yang tidak membuat Anda tersesat.</h3><p data-feature-description>Pilih tujuan, ikuti urutan yang masuk akal, lalu gunakan latihan kecil untuk menegaskan pemahaman.</p></div>
+                    <ul data-feature-points><li><i class="fa-solid fa-circle-check"></i> Pilih fokus yang sesuai</li><li><i class="fa-solid fa-circle-check"></i> Ikuti langkah yang terhubung</li></ul>
+                    <a href="/materi" data-feature-link>Jelajahi jalur belajar <i class="fa-solid fa-arrow-right"></i></a>
+                </section>
+            </div>
+        </section>
+
+        <section class="stack-section section section--dark" aria-labelledby="stack-title">
+            <div class="stack-section__grid" aria-hidden="true"></div>
+            <div class="page-shell stack-layout">
+                <div class="stack-copy">
+                    <p class="eyebrow eyebrow--blue"><span></span> The Cafe Coding stack</p>
+                    <h2 id="stack-title">Satu perjalanan.<br>Beragam <em>skill nyata.</em></h2>
+                    <p>Bangun fondasi yang terhubung: dari antarmuka yang indah, logika aplikasi yang kuat, sampai data yang membuat produk hidup.</p>
+                    <a class="button button--white" href="/materi">Lihat semua materi <i class="fa-solid fa-arrow-right"></i></a>
+                </div>
+
+                <div class="stack-map" aria-label="Learning stack">
+                    <div class="stack-map__top"><span>Works with our stack</span><b><i></i> All systems online</b></div>
+                    <div class="stack-map__cells">
+                        <button type="button" data-stack-skill="html" aria-pressed="false"><i class="fa-brands fa-html5"></i><span>HTML</span></button>
+                        <button type="button" data-stack-skill="css" aria-pressed="false"><i class="fa-brands fa-css3-alt"></i><span>CSS</span></button>
+                        <button type="button" data-stack-skill="javascript" aria-pressed="false"><i class="fa-brands fa-js"></i><span>JavaScript</span></button>
+                        <button type="button" data-stack-skill="react" aria-pressed="false"><i class="fa-brands fa-react"></i><span>React</span></button>
+                        <button class="is-selected" type="button" data-stack-skill="python" aria-pressed="true"><i class="fa-solid fa-terminal"></i><span>Python</span><b></b></button>
+                        <button type="button" data-stack-skill="mongodb" aria-pressed="false"><i class="fa-solid fa-database"></i><span>MongoDB</span></button>
+                        <button type="button" data-stack-skill="git" aria-pressed="false"><i class="fa-brands fa-git-alt"></i><span>Git</span></button>
+                        <button type="button" data-stack-skill="deploy" aria-pressed="false"><i class="fa-solid fa-cloud"></i><span>Deploy</span></button>
+                        <button type="button" data-stack-skill="ai" aria-pressed="false"><i class="fa-solid fa-wand-magic-sparkles"></i><span>AI tools</span></button>
+                    </div>
+                </div>
+
+                <aside class="stack-inspector">
+                    <div class="window-dots"><i></i><i></i><i></i><span>Skill inspector</span></div>
+                    <div class="inspector-title"><i class="fa-solid fa-terminal" data-stack-icon></i><div><h3 data-stack-title>Python</h3><p data-stack-subtitle>Problem-solving language</p></div><b data-stack-status>Active</b></div>
+                    <p class="inspector-description" data-stack-description>Bangun logika, otomasi, API, dan aplikasi yang siap berkembang dengan fondasi Python.</p>
+                    <dl class="inspector-list"><div><dt>Fokus</dt><dd data-stack-focus>Back-end</dd></div><div><dt>Format</dt><dd data-stack-format>Hands-on</dd></div><div><dt>Target</dt><dd data-stack-target>Project ready</dd></div></dl>
+                    <div class="inspector-path"><span>Learning path</span><p><b>01</b><i></i><b>02</b><i></i><b>03</b></p></div>
+                </aside>
+
+                <div class="stack-stats" aria-label="Statistik pembelajaran">
+                    <div><b>3</b><span>jalur belajar</span></div><div><b>6</b><span>skill utama</span></div><div><b>1</b><span>komunitas</span></div><div><b>∞</b><span>kemungkinan karya</span></div>
+                </div>
+            </div>
+        </section>
+
+        <section class="workspace-section section" aria-labelledby="workspace-title">
+            <div class="page-shell">
+                <header class="section-heading section-heading--center section-heading--light">
+                    <p class="eyebrow eyebrow--blue"><span></span> Cara Anda belajar</p>
+                    <h2 id="workspace-title">Satu ruang belajar.<br><em>Banyak cara bertumbuh.</em></h2>
+                    <p>Pilih skenario yang paling dekat dengan tujuan Anda dan lihat bagaimana Cafe Coding membantu Anda bergerak maju.</p>
+                </header>
+
+                <div class="workspace-window">
+                    <div class="workspace-window__bar"><span class="window-dots"><i></i><i></i><i></i></span><span class="workspace-window__url"><i class="fa-solid fa-lock"></i> cafecoding.id/learning-space</span><span>Interactive preview</span></div>
+                    <div class="workspace-window__body">
+                        <aside class="workspace-nav" aria-label="Pilih skenario belajar">
+                            <p>Learning mode</p>
+                            <button class="workspace-nav__item is-active" type="button" data-scenario="career"><i class="fa-solid fa-briefcase"></i><span><b>Career</b><small>Bangun portofolio</small></span></button>
+                            <button class="workspace-nav__item" type="button" data-scenario="skill"><i class="fa-solid fa-graduation-cap"></i><span><b>Skill up</b><small>Kuasai satu skill</small></span></button>
+                            <button class="workspace-nav__item" type="button" data-scenario="project"><i class="fa-solid fa-cubes"></i><span><b>Projects</b><small>Wujudkan ide</small></span></button>
+                            <div class="workspace-nav__note"><b>Belajar dengan konteks</b><span>Materi, praktik, dan diskusi tetap terhubung.</span></div>
+                        </aside>
+                        <div class="workspace-main">
+                            <div class="workspace-main__heading"><i class="fa-solid fa-briefcase" data-scenario-icon></i><div><h3 data-scenario-title>Career starter</h3><p data-scenario-subtitle>Susun langkah menuju portofolio pertama.</p></div><b><i></i> Focus mode</b></div>
+                            <div class="workspace-question"><p>Tantangan hari ini</p><h4 data-scenario-question>Bagaimana membuat landing page yang meyakinkan?</h4><div><span>Struktur</span><span>UI</span><span>Deploy</span><a href="/materi">Mulai latihan <i class="fa-solid fa-arrow-right"></i></a></div></div>
+                            <div class="workspace-answer"><div class="workspace-answer__top"><h4><i class="fa-regular fa-message"></i> Rekomendasi langkah</h4><span>Ready</span></div><p data-scenario-answer>Mulai dari HTML semantik, buat hirarki visual yang jelas, lalu publikasikan hasilnya agar bisa masuk ke portofolio Anda.</p><a href="/materi"><i class="fa-solid fa-file-code"></i> Modul: Landing page fundamentals <i class="fa-solid fa-chevron-right"></i></a></div>
+                        </div>
+                        <aside class="workspace-sources"><p>Progress Anda <b>03 steps</b></p><div class="source-item is-selected"><i class="fa-solid fa-file-code"></i><span><b>HTML basics</b><small>Fondasi · selesai</small></span></div><div class="source-item"><i class="fa-solid fa-palette"></i><span><b>CSS layout</b><small>UI · berjalan</small></span></div><div class="source-item"><i class="fa-solid fa-rocket"></i><span><b>First deploy</b><small>Project · berikutnya</small></span></div><div class="workspace-sources__note"><b>Setiap langkah berarti.</b><span>Belajar dalam urutan yang masuk akal agar Anda tidak kehilangan arah.</span></div></aside>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <section class="path-section section" aria-labelledby="path-title">
+            <div class="page-shell">
+                <header class="path-heading"><div><p class="eyebrow"><span></span> Pilih titik mulai</p><h2 id="path-title">Temukan jalur yang<br><em>sesuai tujuan Anda.</em></h2></div><p>Mulai dari fondasi, perdalam satu bidang, atau rangkai seluruh kemampuan menjadi produk digital yang utuh.</p></header>
+                <div class="path-grid">
+                    <a href="/materi" class="path-card path-card--frontend"><span class="path-card__number">01</span><i class="fa-solid fa-paintbrush"></i><p>Learning path</p><h3>Front-end<br>Developer</h3><span>Desain antarmuka yang cepat, responsif, dan menyenangkan digunakan. <b>Explore <i class="fa-solid fa-arrow-right"></i></b></span></a>
+                    <a href="/materi" class="path-card path-card--backend"><span class="path-card__number">02</span><i class="fa-solid fa-server"></i><p>Learning path</p><h3>Back-end<br>Developer</h3><span>Bangun mesin di balik produk dengan data, API, dan logika yang solid. <b>Explore <i class="fa-solid fa-arrow-right"></i></b></span></a>
+                    <a href="/materi" class="path-card path-card--fullstack"><span class="path-card__number">03</span><i class="fa-solid fa-cubes"></i><p>Learning path</p><h3>Full-stack<br>Builder</h3><span>Hubungkan seluruh layer untuk mengubah ide menjadi aplikasi nyata. <b>Explore <i class="fa-solid fa-arrow-right"></i></b></span></a>
+                </div>
+            </div>
+        </section>
+
+        <section class="cta-section section">
+            <div class="page-shell cta-card">
+                <div><p class="eyebrow eyebrow--blue"><span></span> Your next build starts here</p><h2>Rasa ingin tahu Anda<br>layak jadi <em>karya.</em></h2><p>Mulai langkah kecil hari ini. Satu modul, satu eksperimen, satu proyek pada satu waktu.</p></div>
+                {% if user_info %}<a class="button button--light" href="/materi">Pilih kelas <i class="fa-solid fa-arrow-right"></i></a>{% else %}<a class="button button--light" href="/login">Buat akun gratis <i class="fa-solid fa-arrow-right"></i></a>{% endif %}
+            </div>
+        </section>
+    </main>
+
+    {% include 'components/footer.html' %}
+    <script src="{{ url_for('static', filename='js/pages/home.js') }}"></script>
+</body>
+</html>

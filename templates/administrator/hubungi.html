@@ -1,0 +1,108 @@
+<!doctype html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="description" content="Inbox pesan pengguna untuk administrator Cafe Coding.">
+    <title>Inbox Admin &mdash; Cafe Coding</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=DM+Mono:wght@400;500&family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css">
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/tokens.css') }}">
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/base.css') }}">
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/components.css') }}">
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/pages/admin-inbox.css') }}">
+</head>
+<body class="admin-inbox-page">
+    {% set active_page = 'admin' %}
+    {% include 'components/header.html' %}
+
+    <main>
+        <section class="admin-inbox-hero" aria-labelledby="inbox-title">
+            <div class="admin-inbox-hero__grid" aria-hidden="true"></div>
+            <div class="page-shell admin-inbox-hero__layout">
+                <div>
+                    <a class="admin-inbox-back" href="{{ url_for('admin_home', username=user_info.username) }}"><i class="fa-solid fa-arrow-left"></i> Kembali ke dashboard</a>
+                    <p class="eyebrow eyebrow--blue"><span></span> Communication center</p>
+                    <h1 id="inbox-title">Pesan yang<br><em>perlu didengar.</em></h1>
+                    <p>Semua pertanyaan dan masukan dari halaman kontak disimpan di satu inbox agar mudah ditinjau oleh admin.</p>
+                </div>
+                <aside class="admin-inbox-hero__status">
+                    <header><span><i></i> INBOX ONLINE</span><small>ADMIN-01</small></header>
+                    <div><span class="admin-inbox-hero__status-icon"><i class="fa-regular fa-envelope-open"></i></span><div><b>{{ total_contacts }}</b><p>pesan tersimpan</p></div></div>
+                    <footer><i class="fa-solid fa-clock"></i> {{ recent_contact_count }} pesan diterima dalam 7 hari terakhir</footer>
+                </aside>
+            </div>
+        </section>
+
+        <section class="admin-inbox-main section">
+            <div class="page-shell">
+                <section class="admin-inbox-stats" aria-label="Ringkasan inbox">
+                    <article><span class="is-blue"><i class="fa-regular fa-envelope"></i></span><div><b>{{ total_contacts }}</b><p>Total pesan masuk</p></div><small>Semua waktu</small></article>
+                    <article><span class="is-violet"><i class="fa-regular fa-calendar-days"></i></span><div><b>{{ recent_contact_count }}</b><p>Pesan 7 hari terakhir</p></div><small>Aktivitas baru</small></article>
+                    <article><span class="is-green"><i class="fa-solid fa-list"></i></span><div><b>{{ contacts|length }}</b><p>Pesan di halaman ini</p></div><small>Halaman {{ page }}/{{ total_pages }}</small></article>
+                </section>
+
+                <div class="admin-inbox-layout">
+                    <section class="admin-inbox-list" aria-labelledby="message-list-title">
+                        <header class="admin-inbox-list__header">
+                            <div><p class="admin-label">Message archive</p><h2 id="message-list-title">Inbox pesan</h2></div>
+                            <label class="admin-inbox-search"><i class="fa-solid fa-magnifying-glass"></i><input type="search" placeholder="Cari nama, email, atau pesan" aria-label="Cari pesan" data-inbox-search></label>
+                        </header>
+                        <p class="admin-inbox-list__hint"><i class="fa-regular fa-hand-pointer"></i> Pilih sebuah pesan untuk membaca detail lengkap.</p>
+
+                        <div class="admin-inbox-list__items" data-inbox-list>
+                            {% for contact in contacts %}
+                            <button class="admin-message-card" type="button" data-inbox-item data-name="{{ contact.get('nama_lengkap', 'Pengguna') }}" data-email="{{ contact.get('email', '-') }}" data-date="{{ contact.get('date_display', contact.get('tanggal_kirim', '-')) }}">
+                                <span class="admin-message-card__avatar">{{ contact.get('initial', '?') }}</span>
+                                <span class="admin-message-card__content"><span class="admin-message-card__top"><b>{{ contact.get('nama_lengkap', 'Pengguna') }}</b><time>{{ contact.get('date_display', contact.get('tanggal_kirim', '-')) }}</time></span><small>{{ contact.get('email', '-') }}</small><span class="admin-message-card__preview">{{ contact.get('message_preview', '')|truncate(155, True) }}</span><span class="admin-message-card__body" hidden>{{ contact.get('pesan', '') }}</span></span>
+                                <i class="fa-solid fa-chevron-right"></i>
+                            </button>
+                            {% else %}
+                            <div class="admin-inbox-empty"><span><i class="fa-regular fa-envelope"></i></span><h3>Inbox masih tenang.</h3><p>Pesan dari formulir kontak akan muncul di sini.</p></div>
+                            {% endfor %}
+                        </div>
+                        <p class="admin-inbox-no-results" hidden data-inbox-empty-search><i class="fa-solid fa-magnifying-glass"></i> Tidak ada pesan yang sesuai dengan pencarian.</p>
+
+                        {% if total_pages > 1 %}
+                        <nav class="admin-inbox-pagination" aria-label="Navigasi halaman inbox">
+                            {% if page > 1 %}<a href="{{ url_for('admin_hubungi', username=user_info.username, page=page - 1) }}"><i class="fa-solid fa-arrow-left"></i> Sebelumnya</a>{% else %}<span class="is-disabled"><i class="fa-solid fa-arrow-left"></i> Sebelumnya</span>{% endif %}
+                            <span>Halaman <b>{{ page }}</b> dari {{ total_pages }}</span>
+                            {% if page < total_pages %}<a href="{{ url_for('admin_hubungi', username=user_info.username, page=page + 1) }}">Berikutnya <i class="fa-solid fa-arrow-right"></i></a>{% else %}<span class="is-disabled">Berikutnya <i class="fa-solid fa-arrow-right"></i></span>{% endif %}
+                        </nav>
+                        {% endif %}
+                    </section>
+
+                    <aside class="admin-inbox-side">
+                        <section class="admin-inbox-side__guide">
+                            <span><i class="fa-solid fa-headset"></i></span>
+                            <p class="admin-label">Response guide</p>
+                            <h2>Pesan pengguna adalah sinyal produk.</h2>
+                            <p>Gunakan inbox ini untuk mengidentifikasi pertanyaan berulang, hambatan transaksi, dan peluang perbaikan pengalaman belajar.</p>
+                            <div><i class="fa-solid fa-shield-halved"></i><span>Data pesan hanya terlihat oleh administrator Cafe Coding.</span></div>
+                        </section>
+                        <section class="admin-inbox-side__links">
+                            <p class="admin-label">Next actions</p>
+                            <a href="{{ url_for('admin_transaksi', username=user_info.username) }}"><span><i class="fa-solid fa-receipt"></i></span><div><b>Review transaksi</b><small>Putuskan akses pendaftaran kelas.</small></div><i class="fa-solid fa-arrow-right"></i></a>
+                            <a href="{{ url_for('admin_curriculum') }}"><span><i class="fa-solid fa-diagram-project"></i></span><div><b>Kelola kurikulum</b><small>Perbarui modul dan materi kelas.</small></div><i class="fa-solid fa-arrow-right"></i></a>
+                            <a href="{{ url_for('admin_home', username=user_info.username) }}"><span><i class="fa-solid fa-chart-line"></i></span><div><b>Kembali ke dashboard</b><small>Lihat ringkasan operasional.</small></div><i class="fa-solid fa-arrow-right"></i></a>
+                        </section>
+                    </aside>
+                </div>
+            </div>
+        </section>
+    </main>
+
+    <dialog class="admin-message-dialog" data-inbox-dialog aria-labelledby="message-dialog-title">
+        <div class="admin-message-dialog__head"><div><p class="admin-label">Message detail</p><h2 id="message-dialog-title" data-dialog-name>Pesan pengguna</h2><p data-dialog-email>-</p></div><button type="button" aria-label="Tutup detail pesan" data-inbox-dialog-close><i class="fa-solid fa-xmark"></i></button></div>
+        <div class="admin-message-dialog__meta"><span><i class="fa-regular fa-clock"></i> <time data-dialog-date>-</time></span><span><i class="fa-solid fa-lock"></i> Hanya admin</span></div>
+        <p class="admin-message-dialog__body" data-dialog-body></p>
+        <footer><a href="mailto:" data-dialog-reply><i class="fa-solid fa-reply"></i> Balas melalui email</a><button type="button" data-inbox-dialog-close>Tutup</button></footer>
+    </dialog>
+
+    {% include 'components/footer.html' %}
+    <script src="{{ url_for('static', filename='js/components/site-shell.js') }}"></script>
+    <script src="{{ url_for('static', filename='js/pages/admin-inbox.js') }}"></script>
+</body>
+</html>

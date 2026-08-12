@@ -1,0 +1,156 @@
+<!doctype html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="description" content="Dashboard operasional admin Cafe Coding.">
+    <title>Admin Dashboard &mdash; Cafe Coding</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=DM+Mono:wght@400;500&family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css">
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/tokens.css') }}">
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/base.css') }}">
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/components.css') }}">
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/pages/admin.css') }}">
+</head>
+<body class="admin-page">
+    {% set active_page = 'admin' %}
+    {% include 'components/header.html' %}
+
+    <main>
+        <section class="admin-hero" aria-labelledby="admin-title">
+            <div class="admin-hero__grid" aria-hidden="true"></div>
+            <div class="admin-hero__orb admin-hero__orb--one" aria-hidden="true"></div>
+            <div class="admin-hero__orb admin-hero__orb--two" aria-hidden="true"></div>
+            <div class="page-shell admin-hero__layout">
+                <div class="admin-hero__copy">
+                    <p class="eyebrow eyebrow--blue"><span></span> Operations center</p>
+                    <h1 id="admin-title">Semua yang perlu<br>Anda <em>kendalikan.</em></h1>
+                    <p>Kelola katalog, pantau aktivitas peserta, dan respon operasional Cafe Coding dari satu workspace yang lebih jelas.</p>
+                    <div class="admin-hero__actions">
+                        <a class="button button--light" href="{{ url_for('admin_curriculum') }}">Buka kurikulum <i class="fa-solid fa-arrow-right"></i></a>
+                        <a class="button button--glass" href="{{ url_for('admin_transaksi', username=user_info.username) }}"><i class="fa-regular fa-circle-check"></i> Tinjau transaksi</a>
+                    </div>
+                </div>
+
+                <aside class="admin-command-card" aria-label="Status sesi administrator">
+                    <header><span><i></i> LIVE WORKSPACE</span><small>ADMIN-01</small></header>
+                    <div class="admin-command-card__user">
+                        <img src="{{ url_for('static', filename=user_info.get('profile_pic_real') or 'profile_pics/profile_placeholder.png') }}" alt="Foto profil {{ user_info.username }}">
+                        <div><strong>{{ user_info.get('name', user_info.username) }}</strong><span>@{{ user_info.username }} &middot; Administrator</span></div>
+                    </div>
+                    <div class="admin-command-card__pulse">
+                        <span class="admin-command-card__pulse-icon"><i class="fa-solid fa-wave-square"></i></span>
+                        <div><b>Sistem siap digunakan</b><small>Data operasional diperbarui saat halaman dibuka.</small></div>
+                    </div>
+                    <footer>
+                        <span><b>{{ pending_transaction_count }}</b> perlu ditinjau</span>
+                        <a href="{{ url_for('admin_transaksi', username=user_info.username) }}" aria-label="Buka transaksi menunggu"><i class="fa-solid fa-arrow-up-right-from-square"></i></a>
+                    </footer>
+                </aside>
+            </div>
+        </section>
+
+        <section class="admin-main section">
+            <div class="page-shell">
+                <div class="admin-section-heading">
+                    <div><p class="admin-label">Workspace snapshot</p><h2>Gambaran operasional.</h2></div>
+                    <p><i class="fa-solid fa-arrows-rotate"></i> Ringkasan dari data Cafe Coding saat ini</p>
+                </div>
+
+                <section class="admin-metric-grid" aria-label="Ringkasan operasional">
+                    <a class="admin-metric-card admin-metric-card--blue" href="/forum/{{ user_info.username }}">
+                        <span class="admin-metric-card__icon"><i class="fa-solid fa-users"></i></span><span class="admin-metric-card__signal"><i class="fa-solid fa-circle"></i> Komunitas</span>
+                        <b>{{ total_members }}</b><p>Anggota terdaftar</p><i class="fa-solid fa-arrow-up-right-from-square admin-metric-card__arrow"></i>
+                    </a>
+                    <a class="admin-metric-card admin-metric-card--violet" href="/materi?manage=1">
+                        <span class="admin-metric-card__icon"><i class="fa-solid fa-layer-group"></i></span><span class="admin-metric-card__signal"><i class="fa-solid fa-circle"></i> Katalog</span>
+                        <b>{{ total_classes }}</b><p>Kelas di katalog</p><i class="fa-solid fa-arrow-up-right-from-square admin-metric-card__arrow"></i>
+                    </a>
+                    <a class="admin-metric-card admin-metric-card--cyan" href="{{ url_for('admin_curriculum') }}">
+                        <span class="admin-metric-card__icon"><i class="fa-solid fa-list-check"></i></span><span class="admin-metric-card__signal"><i class="fa-solid fa-circle"></i> Kurikulum</span>
+                        <b>{{ total_modules }}</b><p>Modul kurikulum</p><i class="fa-solid fa-arrow-up-right-from-square admin-metric-card__arrow"></i>
+                    </a>
+                    <a class="admin-metric-card admin-metric-card--amber" href="{{ url_for('admin_transaksi', username=user_info.username) }}">
+                        <span class="admin-metric-card__icon"><i class="fa-regular fa-clock"></i></span><span class="admin-metric-card__signal"><i class="fa-solid fa-circle"></i> Perlu aksi</span>
+                        <b>{{ pending_transaction_count }}</b><p>Transaksi menunggu</p><i class="fa-solid fa-arrow-up-right-from-square admin-metric-card__arrow"></i>
+                    </a>
+                    <a class="admin-metric-card admin-metric-card--green" href="/forum/{{ user_info.username }}">
+                        <span class="admin-metric-card__icon"><i class="fa-regular fa-comments"></i></span><span class="admin-metric-card__signal"><i class="fa-solid fa-circle"></i> Diskusi</span>
+                        <b>{{ total_posts }}</b><p>Post komunitas</p><i class="fa-solid fa-arrow-up-right-from-square admin-metric-card__arrow"></i>
+                    </a>
+                    <a class="admin-metric-card admin-metric-card--rose" href="{{ url_for('admin_hubungi', username=user_info.username) }}">
+                        <span class="admin-metric-card__icon"><i class="fa-regular fa-envelope"></i></span><span class="admin-metric-card__signal"><i class="fa-solid fa-circle"></i> Inbox</span>
+                        <b>{{ total_contacts }}</b><p>Pesan masuk</p><i class="fa-solid fa-arrow-up-right-from-square admin-metric-card__arrow"></i>
+                    </a>
+                </section>
+
+                <section class="admin-insights" aria-label="Analitik dan prioritas operasional">
+                    <article class="admin-chart-panel">
+                        <header><div><p class="admin-label">Data overview</p><h2>Aktivitas Cafe Coding</h2><p>Perbandingan jumlah data pada setiap area workspace.</p></div><span><i class="fa-solid fa-chart-column"></i> Live snapshot</span></header>
+                        <div class="admin-chart-panel__canvas"><canvas data-admin-dashboard-chart aria-label="Grafik ringkasan operasional Cafe Coding" role="img"></canvas></div>
+                    </article>
+
+                    <aside class="admin-priority-panel">
+                        <header><p class="admin-label">Priority queue</p><h2>Fokus berikutnya</h2></header>
+                        <div class="admin-priority-panel__main"><span><i class="fa-regular fa-circle-check"></i></span><div><b>{{ pending_transaction_count }} transaksi</b><p>{% if pending_transaction_count %}menunggu keputusan admin.{% else %}yang perlu disetujui saat ini.{% endif %}</p></div></div>
+                        <a class="admin-priority-item" href="{{ url_for('admin_transaksi', username=user_info.username) }}"><span class="is-amber"><i class="fa-solid fa-receipt"></i></span><div><b>Review pendaftaran</b><small>Periksa dan putuskan akses kelas.</small></div><i class="fa-solid fa-arrow-right"></i></a>
+                        <a class="admin-priority-item" href="{{ url_for('admin_hubungi', username=user_info.username) }}"><span class="is-rose"><i class="fa-regular fa-envelope"></i></span><div><b>Periksa inbox</b><small>{{ total_contacts }} pesan tersimpan dari pengguna.</small></div><i class="fa-solid fa-arrow-right"></i></a>
+                        <a class="admin-priority-item" href="{{ url_for('admin_curriculum') }}"><span class="is-cyan"><i class="fa-solid fa-diagram-project"></i></span><div><b>Lengkapi materi</b><small>{{ total_modules }} modul siap dikembangkan.</small></div><i class="fa-solid fa-arrow-right"></i></a>
+                    </aside>
+                </section>
+
+                <section class="admin-shortcuts" aria-labelledby="shortcuts-title">
+                    <header><div><p class="admin-label">Operations</p><h2 id="shortcuts-title">Akses cepat</h2></div><p>Mulai dengan tugas utama tanpa perlu berpindah-pindah menu.</p></header>
+                    <div>
+                        <a href="{{ url_for('admin_curriculum') }}"><i class="fa-solid fa-diagram-project"></i><span><b>Kurikulum &amp; modul</b><small>Susun materi untuk setiap kelas</small></span><i class="fa-solid fa-arrow-right"></i></a>
+                        <a href="/materi?manage=1"><i class="fa-solid fa-circle-plus"></i><span><b>Tambah kelas</b><small>Publikasikan kelas ke katalog</small></span><i class="fa-solid fa-arrow-right"></i></a>
+                        <a href="{{ url_for('admin_transaksi', username=user_info.username) }}"><i class="fa-solid fa-receipt"></i><span><b>Verifikasi transaksi</b><small>{{ pending_transaction_count }} transaksi perlu perhatian</small></span><i class="fa-solid fa-arrow-right"></i></a>
+                        <a href="{{ url_for('admin_hubungi', username=user_info.username) }}"><i class="fa-regular fa-envelope"></i><span><b>Pesan masuk</b><small>Lihat pertanyaan dari pengguna</small></span><i class="fa-solid fa-arrow-right"></i></a>
+                    </div>
+                </section>
+
+                <div class="admin-workspace">
+                    <section class="admin-panel admin-panel--transactions" aria-labelledby="transactions-title">
+                        <header class="admin-panel__header"><div><p class="admin-label">Latest activity</p><h2 id="transactions-title">Transaksi terbaru</h2></div><a href="{{ url_for('admin_transaksi', username=user_info.username) }}">Lihat semua <i class="fa-solid fa-arrow-right"></i></a></header>
+                        <div class="admin-transaction-list">
+                            {% for transaction in recent_transactions %}
+                            <article><span class="admin-transaction__icon is-{{ transaction.status_key }}"><i class="{% if transaction.status_key == 'approved' %}fa-solid fa-check{% elif transaction.status_key == 'declined' %}fa-solid fa-xmark{% else %}fa-regular fa-clock{% endif %}"></i></span><div><b>{{ transaction.get('class_name', 'Kelas Cafe Coding') }}</b><span>{{ transaction.customer.get('username', transaction.get('username', 'Pengguna')) }} &middot; {{ transaction.date_display }}</span></div><aside><b>Rp{{ transaction.price_display }}</b><small class="is-{{ transaction.status_key }}">{% if transaction.status_key == 'approved' %}Disetujui{% elif transaction.status_key == 'declined' %}Ditolak{% else %}Menunggu{% endif %}</small></aside></article>
+                            {% else %}
+                            <div class="admin-panel__empty"><i class="fa-regular fa-receipt"></i><p>Belum ada transaksi tercatat.</p></div>
+                            {% endfor %}
+                        </div>
+                    </section>
+
+                    <aside class="admin-curriculum-spotlight">
+                        <p class="admin-label">Curriculum health</p>
+                        <div class="admin-curriculum-spotlight__mark"><i class="fa-solid fa-list-check"></i><span>CURRICULUM<br>READY</span></div>
+                        <h2>Pengalaman belajar yang terstruktur.</h2>
+                        <p>Hubungkan kelas dengan modul dan materi agar peserta punya jalur belajar yang jelas.</p>
+                        <div><span><b>{{ total_classes }}</b> kelas</span><span><b>{{ total_modules }}</b> modul</span></div>
+                        <a href="{{ url_for('admin_curriculum') }}">Buka workspace kurikulum <i class="fa-solid fa-arrow-right"></i></a>
+                    </aside>
+                </div>
+
+                <section class="admin-panel admin-panel--contacts" aria-labelledby="contacts-title">
+                    <header class="admin-panel__header"><div><p class="admin-label">Inbox</p><h2 id="contacts-title">Pesan terbaru</h2></div><a href="{{ url_for('admin_hubungi', username=user_info.username) }}">Buka inbox <i class="fa-solid fa-arrow-right"></i></a></header>
+                    <div class="contact-list">
+                        {% for contact in recent_contacts %}
+                        <a href="{{ url_for('admin_hubungi', username=user_info.username) }}"><span>{{ (contact.get('nama_lengkap') or '?')[0]|upper }}</span><div><b>{{ contact.get('nama_lengkap') or 'Pengguna' }}</b><small>{{ contact.get('email') or '-' }}</small><p>{{ contact.get('pesan', '')|truncate(96, True) }}</p></div><i class="fa-solid fa-arrow-up-right-from-square"></i></a>
+                        {% else %}
+                        <div class="admin-panel__empty"><i class="fa-regular fa-envelope"></i><p>Inbox masih kosong.</p></div>
+                        {% endfor %}
+                    </div>
+                </section>
+            </div>
+        </section>
+    </main>
+
+    {% include 'components/footer.html' %}
+    <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.4/dist/chart.umd.min.js"></script>
+    <script>window.adminDashboardMetrics = {{ dashboard_metrics|tojson }};</script>
+    <script src="{{ url_for('static', filename='js/components/site-shell.js') }}"></script>
+    <script src="{{ url_for('static', filename='js/pages/admin-dashboard.js') }}"></script>
+</body>
+</html>

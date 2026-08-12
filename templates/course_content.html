@@ -1,0 +1,99 @@
+<!doctype html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="description" content="Ruang belajar kelas {{ course.get('nama_kelas', 'Cafe Coding') }}.">
+    <title>{{ course.get('nama_kelas', 'Kelas') }} &mdash; Cafe Coding</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=DM+Mono:wght@400;500&family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css">
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/tokens.css') }}">
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/base.css') }}">
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/components.css') }}">
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/pages/course-content.css') }}">
+</head>
+<body class="course-content-page">
+    {% set active_page = 'materi' %}
+    {% include 'components/header.html' %}
+
+    <main>
+        <section class="learning-hero" aria-labelledby="course-title">
+            <div class="learning-hero__grid" aria-hidden="true"></div>
+            <div class="page-shell">
+                <a class="learning-back" href="{{ url_for('pembelian') }}"><i class="fa-solid fa-arrow-left"></i> Kembali ke pembelianku</a>
+                <div class="learning-hero__layout">
+                    <div class="learning-hero__copy">
+                        <p class="eyebrow eyebrow--blue"><span></span> {{ course.get('category', 'Cafe Coding class') }}</p>
+                        <h1 id="course-title">{{ course.get('nama_kelas', 'Kelas Cafe Coding') }}</h1>
+                        <p>{{ course.get('deskripsi_kelas', 'Selamat datang di ruang belajar Cafe Coding.') }}</p>
+                        <div class="learning-hero__tags">{% for tag in course.get('tags', []) %}<span>{{ tag }}</span>{% endfor %}</div>
+                    </div>
+                    <div class="learning-hero__cover">
+                        {% if course.get('cover_image_url') %}
+                        <img src="{{ course.get('cover_image_url') }}" alt="Cover kelas {{ course.get('nama_kelas') }}">
+                        {% elif course.get('gambar_kelas') %}
+                        <img src="{{ url_for('static', filename='images/' + course.get('gambar_kelas')) }}" alt="Cover kelas {{ course.get('nama_kelas') }}">
+                        {% else %}<i class="fa-solid fa-code"></i>{% endif %}
+                        <span><i class="fa-solid fa-circle-check"></i> Kelas aktif</span>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <section class="learning-workspace section">
+            <div class="page-shell learning-workspace__grid">
+                <aside class="learning-sidebar">
+                    <div class="learning-sidebar__head"><p>Course outline</p><span><i class="fa-solid fa-signal"></i> Siap belajar</span></div>
+                    <div class="learning-sidebar__course"><span><i class="fa-solid fa-layer-group"></i></span><div><b>{{ course.get('nama_kelas', 'Kelas Cafe Coding') }}</b><small>{{ modules|length }} modul &middot; {{ total_lessons }} materi</small></div></div>
+                    <nav aria-label="Navigasi modul kelas" class="learning-module-nav">
+                        {% for module in modules %}
+                        <a href="#module-{{ loop.index }}"><span>{{ '%02d'|format(loop.index) }}</span><b>{{ module.get('title', 'Modul tanpa judul') }}</b><small>{{ module.get('lessons', [])|length }} materi</small></a>
+                        {% else %}<p>Daftar modul akan muncul setelah kurikulum disusun oleh admin.</p>{% endfor %}
+                    </nav>
+                    <a class="learning-sidebar__forum" href="/forum/{{ user_info.username }}"><i class="fa-regular fa-comments"></i><span><b>Butuh teman diskusi?</b><small>Bergabung ke forum Cafe Coding.</small></span><i class="fa-solid fa-arrow-right"></i></a>
+                </aside>
+
+                <div class="learning-content">
+                    <header class="learning-content__head"><div><p class="eyebrow"><span></span> Learning path</p><h2>Daftar modul</h2><p>Ikuti materi sesuai urutan, atau pilih topik yang paling ingin Anda pelajari terlebih dahulu.</p></div><button class="learning-expand" type="button" data-expand-modules aria-pressed="false"><i class="fa-solid fa-up-right-and-down-left-from-center"></i> Buka semua</button></header>
+                    <div class="learning-status" data-learning-progress data-total-lessons="{{ total_lessons }}"><div><span class="learning-status__icon"><i class="fa-solid fa-book-open"></i></span><div><b><span data-completed-count>{{ completed_lessons }}</span> dari {{ total_lessons }} materi selesai</b><p>Centang materi yang sudah dipelajari; progres tersimpan di akun Anda.</p></div></div><div class="learning-status__progress"><b><span data-progress-percent>{{ progress_percent }}</span>% selesai</b><span><i data-progress-bar style="width: {{ progress_percent }}%"></i></span></div><a href="/forum/{{ user_info.username }}">Tanya di forum <i class="fa-solid fa-arrow-up-right-from-square"></i></a></div>
+
+                    <div class="learning-modules">
+                        {% for module in modules %}
+                        <details class="learning-module" id="module-{{ loop.index }}" {% if loop.first %}open{% endif %}>
+                            <summary>
+                                <span class="learning-module__number">{{ '%02d'|format(loop.index) }}</span>
+                                <span class="learning-module__summary"><b>{{ module.get('title', 'Modul tanpa judul') }}</b><small>{{ module.get('description', 'Pelajari materi di dalam modul ini secara bertahap.') }}</small></span>
+                                <span class="learning-module__count">{{ module.get('lessons', [])|length }} materi</span>
+                                <i class="fa-solid fa-chevron-down"></i>
+                            </summary>
+                            <div class="learning-lesson-list">
+                                {% for lesson in module.get('lessons', []) %}
+                                <article class="learning-lesson {% if lesson.get('is_completed') %}is-completed{% endif %}">
+                                    <span class="learning-lesson__icon"><i class="fa-regular fa-file-lines"></i></span>
+                                    <div>
+                                        <div class="learning-lesson__title"><h3>{{ lesson.get('title', 'Materi tanpa judul') }}</h3>{% if lesson.get('is_preview') %}<span>Pengenalan</span>{% endif %}</div>
+                                        {% if lesson.get('content') %}<p>{{ lesson.get('content') }}</p>{% endif %}
+                                        {% if not lesson.get('content') and lesson.get('blocks') %}<p>{{ lesson.get('blocks', [])|length }} section visual, media, atau contoh kode tersedia.</p>{% endif %}
+                                        <a class="learning-lesson__open" href="{{ url_for('lesson_reader', materi_id=course['_id'], lesson_id=lesson['_id']) }}">Baca materi <i class="fa-solid fa-arrow-right"></i></a>
+                                    </div>
+                                    <label class="learning-lesson__check" title="Tandai materi selesai"><input type="checkbox" data-lesson-complete data-progress-url="{{ url_for('update_lesson_progress', materi_id=course['_id'], lesson_id=lesson['_id']) }}" {% if lesson.get('is_completed') %}checked{% endif %}><span><i class="fa-solid fa-check"></i></span></label>
+                                </article>
+                                {% else %}<p class="learning-lesson-list__empty">Materi untuk modul ini sedang disiapkan.</p>{% endfor %}
+                            </div>
+                        </details>
+                        {% else %}
+                        <section class="learning-empty"><span><i class="fa-solid fa-folder-open"></i></span><h3>Ruang belajar sedang disiapkan.</h3><p>Admin belum menambahkan modul untuk kelas ini. Silakan kembali lagi, atau tanyakan jadwal materi melalui forum.</p><a href="/forum/{{ user_info.username }}">Buka forum <i class="fa-solid fa-arrow-right"></i></a></section>
+                        {% endfor %}
+                    </div>
+                </div>
+            </div>
+        </section>
+    </main>
+
+    {% include 'components/footer.html' %}
+    <script src="{{ url_for('static', filename='js/components/site-shell.js') }}"></script>
+    <script src="{{ url_for('static', filename='js/pages/course-content.js') }}"></script>
+</body>
+</html>

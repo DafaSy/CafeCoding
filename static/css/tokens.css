@@ -1,0 +1,14 @@
+:root {
+    --ink: #070a13;
+    --ink-2: #0c1221;
+    --surface: #ffffff;
+    --muted: #65708a;
+    --line: #e7eaf1;
+    --violet: #8553d4;
+    --violet-soft: #f0e9ff;
+    --cyan: #67ddf6;
+    --blue: #4e93ff;
+    --green: #42d69a;
+    --page: #f8f9fc;
+    --shadow: 0 24px 60px rgba(16, 25, 52, .10);
+}

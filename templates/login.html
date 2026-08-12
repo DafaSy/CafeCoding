@@ -1,0 +1,99 @@
+<!doctype html>
+<html lang="id">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="description" content="Masuk atau buat akun Cafe Coding untuk memulai perjalanan belajar teknologi.">
+    <title>Masuk — Cafe Coding</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=DM+Mono:wght@400;500&family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css">
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/tokens.css') }}">
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/base.css') }}">
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/components.css') }}">
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/pages/login.css') }}">
+</head>
+<body class="auth-page">
+    <video class="auth-page__video" autoplay muted loop playsinline aria-hidden="true">
+        <source src="{{ url_for('static', filename='futuristic-elements-hud.1920x1080.mp4') }}" type="video/mp4">
+    </video>
+    <div class="auth-page__veil" aria-hidden="true"></div>
+    <div class="auth-page__grid" aria-hidden="true"></div>
+
+    <header class="auth-header">
+        <a class="brand" href="/" aria-label="Kembali ke Cafe Coding">
+            <img src="{{ url_for('static', filename='images/kk (1).png') }}" alt="Cafe Coding">
+            <span>Cafe<span> Coding</span></span>
+        </a>
+        <a class="auth-header__back" href="/"><i class="fa-solid fa-arrow-left"></i> Kembali ke beranda</a>
+    </header>
+
+    <main class="auth-layout">
+        <section class="auth-intro" aria-labelledby="auth-intro-title">
+            <p class="eyebrow eyebrow--blue"><span></span> Your learning space</p>
+            <h1 id="auth-intro-title">Satu akun untuk<br><em>banyak karya.</em></h1>
+            <p>Masuk untuk melanjutkan kelas, menyimpan progres, dan bertumbuh bersama komunitas Cafe Coding.</p>
+
+            <div class="auth-intro__panel" aria-hidden="true">
+                <div class="auth-intro__panel-top"><span class="window-dots"><i></i><i></i><i></i></span><b>Learning flow</b></div>
+                <div class="auth-intro__steps">
+                    <div class="is-complete"><span><i class="fa-solid fa-check"></i></span><b>Mulai dari rasa ingin tahu</b><small>Choose a path</small></div>
+                    <div class="is-current"><span>02</span><b>Belajar dengan praktik</b><small>Build the skill</small></div>
+                    <div><span>03</span><b>Publikasikan karya</b><small>Share the impact</small></div>
+                </div>
+                <div class="auth-intro__panel-status"><i></i> Ruang belajar siap digunakan</div>
+            </div>
+        </section>
+
+        <section class="auth-card" aria-labelledby="auth-title">
+            <div class="auth-card__header">
+                <p class="auth-card__kicker">Cafe Coding account</p>
+                <h2 id="auth-title">Selamat datang kembali.</h2>
+                <p data-auth-description>Masuk untuk melanjutkan perjalanan belajar Anda.</p>
+            </div>
+
+            <div class="auth-tabs" role="tablist" aria-label="Pilih jenis akses">
+                <button class="auth-tabs__button is-active" type="button" role="tab" aria-selected="true" data-auth-mode="signin">Masuk</button>
+                <button class="auth-tabs__button" type="button" role="tab" aria-selected="false" data-auth-mode="signup">Buat akun</button>
+            </div>
+
+            <form class="auth-form" novalidate data-auth-form>
+                <div class="auth-field auth-field--name" hidden data-name-field>
+                    <label for="nama_lengkap">Nama lengkap</label>
+                    <div class="auth-input"><i class="fa-regular fa-user"></i><input id="nama_lengkap" name="nama_lengkap" type="text" autocomplete="name" placeholder="Nama yang ingin ditampilkan"></div>
+                    <small data-name-error></small>
+                </div>
+
+                <div class="auth-field">
+                    <label for="username">Username</label>
+                    <div class="auth-input"><i class="fa-regular fa-at"></i><input id="username" name="username" type="text" autocomplete="username" placeholder="contoh: dafa.codes" autofocus></div>
+                    <small data-username-error>Gunakan 2–20 karakter: huruf, angka, titik, garis bawah, atau tanda hubung.</small>
+                </div>
+
+                <div class="auth-field">
+                    <label for="password">Password</label>
+                    <div class="auth-input"><i class="fa-solid fa-lock"></i><input id="password" name="password" type="password" autocomplete="current-password" placeholder="Masukkan password"><button class="auth-input__toggle" type="button" aria-label="Tampilkan password" data-password-toggle><i class="fa-regular fa-eye"></i></button></div>
+                    <small data-password-error></small>
+                </div>
+
+                <div class="auth-field auth-field--confirm" hidden data-confirm-field>
+                    <label for="confirmpassword">Konfirmasi password</label>
+                    <div class="auth-input"><i class="fa-solid fa-shield-heart"></i><input id="confirmpassword" name="confirmpassword" type="password" autocomplete="new-password" placeholder="Masukkan ulang password"><button class="auth-input__toggle" type="button" aria-label="Tampilkan password" data-confirm-toggle><i class="fa-regular fa-eye"></i></button></div>
+                    <small data-confirm-error></small>
+                </div>
+
+                <p class="auth-form__status" role="status" aria-live="polite" data-auth-status></p>
+                <button class="auth-submit" type="submit" data-auth-submit><span data-submit-label>Masuk ke Cafe Coding</span><i class="fa-solid fa-arrow-right"></i></button>
+            </form>
+
+            <p class="auth-switch" data-auth-switch>Belum punya akun? <button type="button" data-switch-mode>Buat akun gratis</button></p>
+            <div class="auth-card__divider"><span></span><p>atau</p><span></span></div>
+            <a class="auth-admin-link" href="/admin_reg"><i class="fa-solid fa-shield-halved"></i> Daftar sebagai admin</a>
+        </section>
+    </main>
+
+    <footer class="auth-footer"><span>© 2026 Cafe Coding</span><span>Build with curiosity <i class="fa-solid fa-sparkles"></i></span></footer>
+    <script src="{{ url_for('static', filename='js/pages/login.js') }}"></script>
+</body>
+</html>

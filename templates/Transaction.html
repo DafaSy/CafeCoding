@@ -1,0 +1,108 @@
+<!doctype html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="description" content="Konfirmasi pendaftaran kelas {{ materi.get('nama_kelas', 'Cafe Coding') }}.">
+    <title>Konfirmasi Kelas &mdash; Cafe Coding</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=DM+Mono:wght@400;500&family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css">
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/tokens.css') }}">
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/base.css') }}">
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/components.css') }}">
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/pages/transaction.css') }}">
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/pages/transaction-review.css') }}">
+</head>
+<body class="transaction-page">
+    {% set active_page = 'materi' %}
+    {% include 'components/header.html' %}
+
+    <main>
+        <section class="transaction-hero">
+            <div class="transaction-hero__grid" aria-hidden="true"></div>
+            <div class="page-shell">
+                <a class="transaction-back" href="/materi"><i class="fa-solid fa-arrow-left"></i> Kembali ke katalog</a>
+                <div class="transaction-hero__top"><div><p class="eyebrow eyebrow--blue"><span></span> {% if user_info.role == 'admin' %}Enrollment review{% else %}Enrollment checkout{% endif %}</p><h1>{% if user_info.role == 'admin' %}Kelola<br><em>pendaftaran kelas.</em>{% else %}Konfirmasi<br><em>kelas pilihanmu.</em>{% endif %}</h1></div><div class="transaction-steps" aria-label="Tahapan pendaftaran"><span class="is-active"><b>01</b> Detail</span><i></i><span><b>02</b> Verifikasi</span><i></i><span><b>03</b> Belajar</span></div></div>
+            </div>
+        </section>
+
+        <section class="transaction-main section">
+            <div class="page-shell">
+                {% with messages = get_flashed_messages(with_categories=true) %}
+                {% if messages %}<div class="transaction-flash" role="status">{% for category, message in messages %}<p class="transaction-flash--{{ category }}">{{ message }}</p>{% endfor %}</div>{% endif %}
+                {% endwith %}
+
+                <div class="transaction-layout">
+                    <div class="transaction-content">
+                        {% if user_info.role == 'admin' %}
+                        <section class="transaction-admin-intro"><span><i class="fa-solid fa-user-shield"></i></span><div><p class="eyebrow"><span></span> Manual access control</p><h2>Review pendaftaran tanpa proses pembayaran.</h2><p>Gunakan daftar di bawah untuk mengaktifkan akses kelas bagi peserta atau menolak permintaan yang tidak dapat diproses. Keputusan akan langsung tercatat pada status pembelian peserta.</p></div></section>
+                        {% elif existing_transaction %}
+                        <section class="transaction-state {% if existing_transaction.status_key == 'approved' %}is-approved{% elif existing_transaction.status_key == 'declined' %}is-declined{% else %}is-pending{% endif %}">
+                            <span class="transaction-state__icon"><i class="{% if existing_transaction.status_key == 'approved' %}fa-solid fa-circle-check{% elif existing_transaction.status_key == 'declined' %}fa-solid fa-circle-xmark{% else %}fa-regular fa-clock{% endif %}"></i></span>
+                            <div><p class="eyebrow"><span></span> Enrollment status</p><h2>{% if existing_transaction.status_key == 'approved' %}Kelas sudah siap dipelajari.{% elif existing_transaction.status_key == 'declined' %}Pendaftaran belum disetujui.{% else %}Pendaftaran sedang diverifikasi.{% endif %}</h2><p>{% if existing_transaction.status_key == 'approved' %}Admin telah menyetujui akses Anda. Anda dapat langsung membuka ruang belajar kelas.{% elif existing_transaction.status_key == 'declined' %}Admin belum dapat menyetujui pendaftaran ini. Bila Anda memerlukan penjelasan, silakan hubungi tim Cafe Coding.{% else %}Permintaan Anda telah masuk. Tim admin akan memverifikasi pendaftaran sebelum akses kelas dibuka.{% endif %}</p><a class="button button--primary" href="{% if existing_transaction.status_key == 'approved' %}{{ url_for('course_content', materi_id=materi['_id']) }}{% elif existing_transaction.status_key == 'declined' %}/hubungi_kami{% else %}{{ url_for('pembelian') }}{% endif %}">{% if existing_transaction.status_key == 'approved' %}Buka materi{% elif existing_transaction.status_key == 'declined' %}Hubungi tim{% else %}Lihat status pembelian{% endif %} <i class="fa-solid fa-arrow-right"></i></a></div>
+                        </section>
+                        {% else %}
+                        <section class="transaction-form-card" aria-labelledby="confirmation-title">
+                            <header><div><p class="eyebrow eyebrow--blue"><span></span> Confirm your details</p><h2 id="confirmation-title">Data konfirmasi</h2><p>Gunakan data kontak aktif agar admin dapat menindaklanjuti pendaftaran Anda.</p></div><span><i class="fa-solid fa-lock"></i> Tidak ada data kartu disimpan</span></header>
+                            <form action="{{ url_for('create_transaction') }}" method="post" data-transaction-form>
+                                <input type="hidden" name="class_id" value="{{ materi['_id'] }}">
+                                <label>Email aktif *<input name="email" type="email" value="{{ user_info.get('email', '') }}" autocomplete="email" required placeholder="nama@email.com"></label>
+                                <label>Nama pembayar *<input name="payer_name" type="text" value="{{ user_info.get('name', user_info.username) }}" autocomplete="name" required placeholder="Nama lengkap"></label>
+                                <label class="transaction-form__wide">Nomor WhatsApp / telepon <input name="phone" type="tel" autocomplete="tel" placeholder="Contoh: 0812xxxx"></label>
+
+                                {% if materi.get('harga_display') == '0' %}
+                                <input type="hidden" name="payment_method" value="other">
+                                <div class="transaction-free-note"><i class="fa-solid fa-gift"></i><div><b>Kelas ini gratis.</b><p>Konfirmasi pendaftaran akan dikirim ke admin untuk membuka akses kelas Anda.</p></div></div>
+                                {% else %}
+                                <fieldset class="transaction-methods transaction-form__wide"><legend>Metode konfirmasi *</legend><div data-payment-methods><label class="transaction-method is-active"><input type="radio" name="payment_method" value="bank_transfer" checked><span><i class="fa-solid fa-building-columns"></i><b>Transfer bank</b><small>Konfirmasi transfer manual</small></span></label><label class="transaction-method"><input type="radio" name="payment_method" value="e_wallet"><span><i class="fa-solid fa-wallet"></i><b>E-wallet</b><small>Konfirmasi pembayaran digital</small></span></label><label class="transaction-method"><input type="radio" name="payment_method" value="other"><span><i class="fa-solid fa-ellipsis"></i><b>Lainnya</b><small>Koordinasi dengan admin</small></span></label></div></fieldset>
+                                <label class="transaction-form__wide">Nomor referensi pembayaran <input name="payment_reference" type="text" maxlength="150" placeholder="Opsional, isi jika Anda sudah memiliki nomor referensi"></label>
+                                {% endif %}
+
+                                <label class="transaction-consent transaction-form__wide"><input type="checkbox" required><span>Saya memastikan data di atas benar dan memahami akses kelas tersedia setelah verifikasi admin.</span></label>
+                                <div class="transaction-form__footer"><p><i class="fa-solid fa-circle-info"></i> Harga dan informasi kelas ditentukan dari katalog Cafe Coding, bukan dari data formulir.</p><button class="button button--primary" type="submit" data-transaction-submit>{% if materi.get('harga_display') == '0' %}Kirim pendaftaran{% else %}Kirim konfirmasi{% endif %} <i class="fa-solid fa-arrow-right"></i></button></div>
+                            </form>
+                        </section>
+
+                        <section class="transaction-assurance"><article><span><i class="fa-solid fa-shield-halved"></i></span><div><b>Data minimum</b><p>Halaman ini tidak mengumpulkan nomor kartu, tanggal kedaluwarsa, atau CVV.</p></div></article><article><span><i class="fa-solid fa-user-check"></i></span><div><b>Verifikasi manusia</b><p>Admin memeriksa konfirmasi sebelum akses kelas diaktifkan.</p></div></article><article><span><i class="fa-solid fa-book-open"></i></span><div><b>Akses terpusat</b><p>Kelas yang disetujui muncul otomatis di dashboard pembelian Anda.</p></div></article></section>
+                        {% endif %}
+
+                        {% if user_info.role == 'admin' %}
+                        <section class="transaction-review" aria-labelledby="review-title">
+                            <header><div><p class="eyebrow eyebrow--blue"><span></span> Admin review</p><h2 id="review-title">Keputusan pendaftaran</h2><p>Setujui akses kelas secara manual atau tolak permintaan. Tindakan ini tidak memproses pembayaran apa pun.</p></div><span><i class="fa-solid fa-user-shield"></i> {{ review_transactions|length }} transaksi</span></header>
+                            <div class="transaction-review__list">
+                                {% for review in review_transactions %}
+                                <article class="transaction-review-card is-{{ review.get('status_key', 'pending') }}">
+                                    <div class="transaction-review-card__identity"><span>{{ review.get('payer_name', review.get('user_id', '?'))[:1]|upper }}</span><div><b>{{ review.get('payer_name', review.get('user_id', 'Peserta')) }}</b><small>@{{ review.get('user_id', '-') }} &middot; {{ review.get('date_display', '-') }}</small></div></div>
+                                    <div class="transaction-review-card__info"><span>{{ review.get('email', 'Email belum diisi') }}</span><span>{{ review.get('phone', 'Telepon belum diisi') }}</span><span>{{ review.get('payment_method', 'Metode tidak dicatat')|replace('_', ' ')|title }}</span></div>
+                                    <div class="transaction-review-card__action">
+                                        <span class="transaction-review-card__status">{% if review.get('status_key') == 'approved' %}Disetujui{% elif review.get('status_key') == 'declined' %}Ditolak{% else %}Menunggu keputusan{% endif %}</span>
+                                        {% if review.get('status_key') == 'pending' %}
+                                        <form action="{{ url_for('review_transaction', transaction_id=review['_id']) }}" method="post"><input type="hidden" name="decision" value="approve"><button class="review-approve" type="submit" data-review-decision="setujui akses kelas untuk {{ review.get('payer_name', review.get('user_id', 'peserta')) }}"><i class="fa-solid fa-check"></i> Setujui akses</button></form>
+                                        <form action="{{ url_for('review_transaction', transaction_id=review['_id']) }}" method="post"><input type="hidden" name="decision" value="decline"><button class="review-decline" type="submit" data-review-decision="tolak pendaftaran {{ review.get('payer_name', review.get('user_id', 'peserta')) }}"><i class="fa-solid fa-xmark"></i> Tolak</button></form>
+                                        {% elif review.get('reviewed_by') %}<small class="transaction-review-card__reviewer">oleh @{{ review.get('reviewed_by') }}</small>{% endif %}
+                                    </div>
+                                </article>
+                                {% else %}<div class="transaction-review__empty"><i class="fa-regular fa-circle-check"></i><b>Belum ada pendaftaran untuk ditinjau.</b><p>Permintaan peserta untuk kelas ini akan muncul di sini.</p></div>{% endfor %}
+                            </div>
+                        </section>
+                        {% endif %}
+                    </div>
+
+                    <aside class="transaction-summary">
+                        <p class="transaction-summary__label">Order summary</p>
+                        <div class="transaction-summary__cover">{% if materi.get('cover_image_url') %}<img src="{{ materi.get('cover_image_url') }}" alt="Cover kelas {{ materi.get('nama_kelas') }}">{% elif materi.get('gambar_kelas') %}<img src="{{ url_for('static', filename='images/' + materi.get('gambar_kelas')) }}" alt="Cover kelas {{ materi.get('nama_kelas') }}">{% else %}<i class="fa-solid fa-code"></i>{% endif %}<span>{{ materi.get('category', 'Kelas') }}</span></div>
+                        <div class="transaction-summary__body"><div class="transaction-summary__tags">{% for tag in materi.get('tags', []) %}{% if loop.index <= 3 %}<span>{{ tag }}</span>{% endif %}{% endfor %}</div><h2>{{ materi.get('nama_kelas', 'Kelas Cafe Coding') }}</h2><p>{{ materi.get('deskripsi_kelas', 'Kelas praktik Cafe Coding.') }}</p><div class="transaction-summary__details"><span><i class="fa-solid fa-list-check"></i> Materi &amp; latihan</span><span><i class="fa-solid fa-arrow-rotate-right"></i> Pembaruan kelas</span><span><i class="fa-solid fa-users"></i> Akses komunitas</span></div><div class="transaction-summary__total"><span>Total pendaftaran</span><b>{% if materi.get('harga_display') == '0' %}Gratis{% else %}Rp{{ materi.get('harga_display') }}{% endif %}</b></div></div>
+                        <div class="transaction-summary__help"><i class="fa-regular fa-comments"></i><div><b>Butuh bantuan?</b><p>Kirim pertanyaan ke tim Cafe Coding.</p><a href="/hubungi_kami">Hubungi kami <i class="fa-solid fa-arrow-right"></i></a></div></div>
+                    </aside>
+                </div>
+            </div>
+        </section>
+    </main>
+
+    {% include 'components/footer.html' %}
+    <script src="{{ url_for('static', filename='js/components/site-shell.js') }}"></script>
+    <script src="{{ url_for('static', filename='js/pages/transaction.js') }}"></script>
+</body>
+</html>
